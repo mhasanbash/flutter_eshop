@@ -1,0 +1,2260 @@
+import 'dart:ffi';
+import 'dart:io';
+import 'dart:math';
+import 'package:app/features/product_list_edit/Data/models/product.dart';
+import 'package:app/features/product_list_edit/Domain/entities/inventory_item.dart';
+import 'package:app/features/product_list_edit/Domain/entities/product.dart';
+import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
+import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
+import 'package:app/features/product_list_edit/Presentation/bloc/bloc/product_bloc.dart';
+import 'package:app/features/product_list_edit/Presentation/bloc/image_entity_product_bloc/image_entity_product_bloc.dart';
+import 'package:app/injection_container.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:http/http.dart' as http;
+import 'package:intl/intl.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:qr_flutter/qr_flutter.dart';
+
+
+import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
+
+import 'dart:ui' as ui;
+
+import 'package:share_plus/share_plus.dart';
+
+
+ConfigService config = sl<ConfigService>();
+
+class StackImage extends StatefulWidget {
+  StackImage({
+    super.key,
+    required this.screenHeight,
+    required this.screenWidth,
+    required this.images,
+    required this.id,
+    required this.onImagesUpdated,
+  });
+
+  final double screenHeight;
+  final double screenWidth;
+  List<ProductImageEntity> images;
+  final int id;
+  final void Function(List<ProductImageEntity>)? onImagesUpdated;
+
+  @override
+  State<StackImage> createState() => _StackImageState();
+}
+
+class _StackImageState extends State<StackImage> {
+  late PageController _pageController;
+  int _currentIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: 0, viewportFraction: 1.0);
+  }
+
+  Future<File?> _pickImage() async {
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+      if (pickedFile != null) {
+        return File(pickedFile.path);
+      }
+    } catch (e) {
+      print(e);
+    }
+    return null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.images.isEmpty) {
+      return Stack(
+        children: [
+          Image.asset(
+            "assets/imageholder.jpg",
+            width: widget.screenWidth * 0.5,
+            height: widget.screenHeight * 0.4,
+            fit: BoxFit.cover,
+          ),
+          Positioned(
+            bottom: 10,
+            right: 10,
+            child: IconButton(
+              icon: const Icon(Icons.add, color: Colors.blue),
+              onPressed: () async {
+                File? image = await _pickImage();
+                if (image != null) {
+                  ProductImageEntity newImage = ProductImageEntity(
+                    id: null,
+                    imageurl: image.path,
+                    productid: widget.id,
+                  );
+                  sl<ImageEntityProductBloc>().add(SaveImageProducts(newImage));
+                }
+              },
+            ),
+          ),
+        ],
+      );
+    } else {
+      return SizedBox(
+        height: widget.screenHeight * 0.4,
+        width: widget.screenWidth,
+        child: Stack(
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              itemCount: widget.images.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return Image.network(
+                  "${config.baseUrl}/${widget.images[index].imageurl!}",
+                  fit: BoxFit.cover,
+                  width: widget.screenWidth,
+                );
+              },
+            ),
+            Positioned(
+              bottom: 10,
+              left: 10,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.delete, color: Colors.red),
+                    onPressed: () async {
+                      print("in product list ${widget.images[_currentIndex].productid}");
+                      sl<ImageEntityProductBloc>().add(DeleteImageProducts(widget.images[_currentIndex]));
+                      // final newImages = await sl<GetProductImageUseCase>().call(params: widget.id);
+                      // setState(() {
+                      //   widget.images = newImages;
+                      //   if (_currentIndex >= widget.images.length && widget.images.isNotEmpty) {
+                      //     _currentIndex = 0;
+                      //   }
+                      // });
+                      // widget.onImagesUpdated?.call(newImages);
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add, color: Colors.blue),
+                    onPressed: () async {
+                      File? image = await _pickImage();
+                      if (image != null) {
+                        ProductImageEntity newImage = ProductImageEntity(
+                          id: null,
+                          imageurl: image.path,
+                          productid: widget.id,
+                        );
+                        sl<ImageEntityProductBloc>().add(SaveImageProducts(newImage));
+                        // final newImages = await sl<GetProductImageUseCase>().call(params: widget.id);
+                        // setState(() {
+                        //   widget.images = newImages;
+                        // });
+                        // widget.onImagesUpdated?.call(newImages);
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+            Positioned(
+              bottom: 10,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(widget.images.length, (index) {
+                  return Container(
+                    margin: const EdgeInsets.symmetric(horizontal: 4.0),
+                    width: _currentIndex == index ? 16 : 16,
+                    height: _currentIndex == index ? 16 : 16,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: _currentIndex == index ? Colors.blue : Colors.grey,
+                    ),
+                  );
+                }),
+              ),
+            ),
+            Positioned(
+              bottom: 10,
+              right: 10,
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.blueAccent),
+                    onPressed: () {
+                      if (_currentIndex > 0) {
+                        _pageController.animateToPage(
+                          _currentIndex - 1,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                        );
+                      }
+                    },
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.arrow_forward, color: Colors.blueAccent),
+                    onPressed: () {
+                      if (_currentIndex < widget.images.length - 1) {
+                        _pageController.animateToPage(
+                          _currentIndex + 1,
+                          duration: const Duration(milliseconds: 300),
+                          curve: Curves.easeInOut,
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+  }
+}
+
+
+class CategorySelector extends StatefulWidget {
+  CategorySelector({super.key, required this.categories, required this.setcategoryname, this.current_category, this.all_parents});
+
+  
+  final List<ProductCategoryEntity> categories;
+  final Function(int) setcategoryname;
+  int? current_category;
+  String? all_parents;
+  @override
+  State<CategorySelector> createState() => _CategorySelectorState();
+}
+
+class _CategorySelectorState extends State<CategorySelector> {
+    
+    List<Widget> categoryWidgets = [];
+    TextEditingController categoryController = TextEditingController();
+    Map<int, Map<String, dynamic>> cats = {};
+
+
+    @override
+    void initState() {
+      categoryController.text = widget.all_parents!;
+      super.initState();
+    }
+
+
+    Widget buildCategoryList(ProductCategoryEntity cat, double width, double height){
+      // Map<String, dynamic>? temp = cat;
+      return SizedBox(
+        width: width,
+        child: cat.children!.isNotEmpty ? ExpansionTile(
+          title: Text(cat.name!),
+          children: cat.children!
+            .map<Widget>((child) =>  Container(
+                  margin: const EdgeInsets.only(left: 16.0),
+                  child: Container(
+                    child: buildCategoryList(child, width, height),
+                  ),
+                ),)
+            .toList()
+          ): SizedBox(
+                width: width,
+                child: ListTile(
+                  title: IconButton(icon : Text(cat.name!), 
+                  onPressed: () => {
+                    print("selected category in buildcategoryList : ${cat.name!}"),
+                    
+                    categoryController.text = cat.name!,
+                    widget.setcategoryname(cat.id!),
+                    Navigator.of(context).pop(),
+                    // for (ProductCategoryEntity cat in widget.categories) {
+                    //   print("cats name : ${cat.name!}") 
+                    // }
+                  }
+                ),
+              )
+      ));
+  }
+
+  void buildExpansionTile(double width, double height) {
+    
+    if(categoryWidgets.isEmpty){
+      for (ProductCategoryEntity cat in widget.categories) {
+        categoryWidgets.add(buildCategoryList(cat, width, height));
+      }
+    }
+    showDialog(
+      context: context,
+      builder: (BuildContext context)  {
+        return  AlertDialog(
+          title: const Text('انتخاب دسته بندی'),
+          content:Container(
+            width: width,
+            height: height,
+            child: ListView(
+            children:  categoryWidgets,
+            ),
+          )
+        );
+      }
+      ); 
+  }
+
+  
+  @override
+  Widget build(BuildContext context) {
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+    
+    
+    return Column(
+      children: [
+        TextField(
+            controller: categoryController,
+            decoration: const InputDecoration(
+              labelText: 'دسته بندی',
+            ),
+            readOnly: true,
+
+          ),
+          IconButton(
+            icon:  const Text("دسته بندی"),
+            onPressed: () {
+              buildExpansionTile(screenWidth * 0.5, screenHeight * 0.5);
+            },
+          ),
+      ],
+    );
+  }
+}
+
+
+class SingleImage extends StatefulWidget {
+  const SingleImage({super.key, required this.sendImage});
+
+  final Function(File) sendImage;
+  @override
+  State<SingleImage> createState() => _SingleImageState();
+}
+
+class _SingleImageState extends State<SingleImage> {
+  File? imageFile= null;
+
+  Future<File?> _pickImage() async {
+  File? _image;
+  try{
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    if (pickedFile != null) {
+      _image = File(pickedFile.path);
+      print(pickedFile.path);
+    }
+  } 
+  catch(e) {
+    print((e));
+  }
+  return _image;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        IconButton(icon: const Row(children: [Icon(Icons.image),Text("بارگذاری عکس جدید")],) , onPressed: () async {imageFile = (await _pickImage())!;await widget.sendImage(imageFile!); setState(() {
+          
+        });}, ),
+        ((imageFile) != null ?  Image.file(imageFile!, width: 100, height: 100) : SizedBox() ),
+      ],
+    );
+  }
+}
+
+
+class InventoryEntry extends StatefulWidget {
+  InventoryEntry({required this.entries_change, this.current_item ,required this.delete_entry ,super.key});
+  final Function(List<InventoryItemEntity>) entries_change;
+  final Function(int) delete_entry;
+  List<InventoryItemEntity>? current_item;
+  
+
+  @override
+  State<InventoryEntry> createState() => _InventoryEntryState();
+}
+
+class _InventoryEntryState extends State<InventoryEntry> {
+  late List<InventoryItemEntity> list_entry;
+  // Map<int, TextEditingController> _priceControllers = {};
+  Map<String, List<TextEditingController>> _countControllers = {};
+  // Map<int, TextEditingController> _rawPriceControllers = {};
+  // Map<int, TextEditingController> _discountControllers = {};
+
+  Map<String, TextEditingController> _priceControllersBySize = {};
+  Map<String, TextEditingController> _rawPriceControllersBySize = {};
+  Map<String, TextEditingController> _discountControllersBySize = {};
+  Map<String, TextEditingController> _sizeControllersBySize = {};
+  Map<String, List<TextEditingController>> _colorControllersBySize = {};
+  var mapSize = <String, List<dynamic>>{};
+  late int lent;
+
+  @override
+  void initState() {
+    super.initState();
+    
+    list_entry = widget.current_item! ;
+    lent = list_entry.length;
+    for (int i = 0; i < lent; i++) {
+      var key = "${list_entry[i].size}";
+
+      if (mapSize.containsKey(key)) {
+        mapSize[key]!.add(list_entry[i]);
+
+        _colorControllersBySize[key]!.add(TextEditingController(
+        text: list_entry[i].color?.toString() ?? ''
+        ));
+        _countControllers[key]!.add(TextEditingController(
+          text: list_entry[i].shop_quantity?.toString() ?? '',
+        )); 
+        } else {
+          mapSize[key] = [list_entry[i]];
+
+          _colorControllersBySize[key] = [TextEditingController(
+          text: list_entry[i].color?.toString() ?? ''
+          )];
+          _countControllers[key] = [TextEditingController(
+            text: list_entry[i].shop_quantity?.toString() ?? '',
+          )]; 
+        
+      }
+
+      if (!_priceControllersBySize.containsKey(key)) {
+        _priceControllersBySize[key] = TextEditingController(
+          text: list_entry[i].price?.toString() ?? '',
+      );
+        _rawPriceControllersBySize[key] = TextEditingController(
+          text: list_entry[i].raw_price?.toString() ?? '',
+      );
+        _discountControllersBySize[key] = TextEditingController(
+          text: list_entry[i].discount?.toString() ?? '',
+      );
+      _sizeControllersBySize[key] = TextEditingController(
+        text: list_entry[i].size?.toString() ?? '',
+      );
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _priceControllersBySize.values.forEach((c) => c.dispose());
+    _countControllers.values.forEach((c) => c.forEach((e) => e.dispose()));
+    _rawPriceControllersBySize.values.forEach((c) => c.dispose());
+    _discountControllersBySize.values.forEach((c) => c.dispose());
+    super.dispose();
+  }
+
+  void _addEntry(String size, double? price, double? raw_price){
+    setState(() {
+    // entries.add(InventoryItemEntity(
+    //     barcode: '',
+    //     color: null,
+    //     eshop_quantity: 0,
+    //     shop_quantity: 0,
+    //     size: null,
+    //   ));
+      if (size != 'سایز')
+      {
+        // int newIndex = list_entry.length;
+        
+        
+        InventoryItemEntity newItem = InventoryItemEntity(
+            barcode: '',
+            color: null,
+            shop_quantity: 0,
+            size: size,
+            price: price!,
+            raw_price: raw_price!
+          );
+
+        mapSize[size]!.add(
+          newItem
+        );
+        _countControllers[size]!.add(TextEditingController());
+        _colorControllersBySize[size]!.add(TextEditingController());
+      }
+      else{
+        // int newIndex = lent ;
+      
+        // _priceControllers[newIndex] = TextEditingController();
+        
+        // lent+=1;
+        
+          _priceControllersBySize[size] = TextEditingController(
+          );
+            _rawPriceControllersBySize[size] = TextEditingController(
+          );
+            _discountControllersBySize[size] = TextEditingController(
+          );
+          _sizeControllersBySize[size] = TextEditingController(
+          );
+          InventoryItemEntity newItem = InventoryItemEntity(
+            barcode: '',
+            color: null,
+            shop_quantity: 0,
+            size: _sizeControllersBySize[size]!.text,
+          );
+
+          mapSize[size] = [newItem];
+
+          _countControllers[size] = [TextEditingController()];
+          _colorControllersBySize[size] = [TextEditingController()];
+      }
+      
+
+    list_entry = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
+    widget.entries_change(list_entry);
+
+    });
+  }
+
+  void _removeEntry(String size, int index) {
+    setState(() {
+      if(mapSize[size]![index].id == null){
+        mapSize[size]!.removeAt(index);
+        
+        // widget.entries_change(entries);
+      }
+      else{
+        widget.delete_entry(mapSize[size]![index].id!);
+        mapSize[size]!.removeAt(index);
+        // entries = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
+        // widget.entries_change(entries);
+      }
+      _countControllers[size]!.removeAt(index);
+      _colorControllersBySize[size]!.removeAt(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+    
+
+    return Container(
+      width: screenWidth,
+      child: Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        children: [
+          const Text(
+            'موجودی ها',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 16),
+          ...mapSize.entries.map((sizeEntry) {
+            var size = sizeEntry.key;
+            var stocks = sizeEntry.value;
+
+            return Card(
+              margin: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+              ),
+              elevation: 4,
+              color: const Color.fromARGB(255, 244, 244, 244),
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextFormField(
+                              decoration: const InputDecoration(labelText: 'سایز'),
+                              initialValue: _sizeControllersBySize[size]!.text,
+                              style: const TextStyle(fontWeight: FontWeight.bold),
+                              onChanged: (val) {
+                                if (val.isEmpty || val == size) return;
+
+                                setState(() {
+                                  if (!mapSize.containsKey(val)) {
+
+                                    final oldList = mapSize[size]!;
+
+
+                                    _colorControllersBySize[val] =  _colorControllersBySize[size]!;
+                                    _countControllers[val] =  _countControllers[size]!;
+
+                                    for (var item in oldList) {
+                                      item.size = val;
+                                      
+                                    }
+
+                                    mapSize[val] = oldList;
+                                    mapSize.remove(size);
+
+                                    
+                                
+
+                                    _priceControllersBySize[val] = _priceControllersBySize[size]!;
+                                    _rawPriceControllersBySize[val] = _rawPriceControllersBySize[size]!;
+                                    _discountControllersBySize[val] = _discountControllersBySize[size]!;
+                                    _sizeControllersBySize[val] = _sizeControllersBySize[size]!;
+
+                                    _priceControllersBySize.remove(size);
+                                    _rawPriceControllersBySize.remove(size);
+                                    _discountControllersBySize.remove(size);
+                                    _sizeControllersBySize.remove(size);
+                                  }
+
+                                  _sizeControllersBySize[val]!.text = val;
+
+
+                                  print("mapSize : ${mapSize}");
+
+                                  list_entry = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
+                                  widget.entries_change(list_entry);
+                                });
+                              },
+                              validator: (v) => (v == null || v.isEmpty) ? 'سایز را وارد کنید' : null,              
+                            ),
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                            onPressed: () {
+                              
+                              mapSize.remove(size);
+                              _sizeControllersBySize.remove(size);
+                              list_entry = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
+                              widget.entries_change(list_entry);
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  ...stocks.asMap().entries.map((entry) {
+                    var idx = entry.key;
+                    var stock = entry.value;
+
+                    // print("entries.indexOf(stock) : ${list_entry.indexOf(stock)} / color and size : ${stock.color}, ${stock.size} / _colorControllersBySize: ${_colorControllersBySize}");
+
+                    return Container(
+                      margin: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: const Color.fromARGB(255, 72, 72, 72)),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // رنگ
+                          TextFormField(
+                            decoration: const InputDecoration(labelText: 'رنگ'),
+                            controller: _colorControllersBySize[size]![stocks.indexOf(stock)],
+                            onChanged: (val) => setState(() => stock.color = val),
+                          ),
+                          const SizedBox(height: 12),
+
+                          // موجودی‌ها
+                          Row(
+                            children: [
+                              // Expanded(
+                              //   child: TextFormField(
+                              //     decoration: const InputDecoration(labelText: 'موجودی آنلاین'),
+                              //     controller: _onlineCountControllers[entries.indexOf(stock)],
+                              //     keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              //     onChanged: (value) {
+                              //       stock.eshop_quantity = int.parse(value);
+                              //     },
+                              //   ),
+                              // ),
+                              // Expanded(
+                              //   child: Column(
+                              //     crossAxisAlignment: CrossAxisAlignment.start,
+                              //     children: [
+                              //       const Text("موجودی آنلاین", style: TextStyle(fontSize: 12)),
+                              //       Container(
+                              //         decoration: BoxDecoration(
+                              //           border: Border.all(color: Colors.grey.shade400),
+                              //           borderRadius: BorderRadius.circular(8),
+                              //         ),
+                              //         child: 
+                              //       ),
+                              //     ],
+                              //   ),
+                              // ),
+                              const SizedBox(width: 12),
+                              // Expanded(
+                              //   child: TextFormField(
+                              //     decoration: const InputDecoration(labelText: 'موجودی انبار'),
+                              //     controller: _countControllers[entries.indexOf(stock)],
+                              //     keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              //     onChanged: (value) {
+                              //       stock.shop_quantity = int.parse(value);
+                              //     },
+                              //   ),
+                              // ),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    const Text("موجودی انبار", style: TextStyle(fontSize: 12)),
+                                    Container(
+                                      decoration: BoxDecoration(
+                                        border: Border.all(color: Colors.grey.shade400),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          IconButton(
+                                            icon: const Icon(Icons.remove),
+                                            onPressed: () {
+                                              setState(() {
+                                                int currentValue = int.tryParse(_countControllers[size]![stocks.indexOf(stock)].text) ?? 0;
+                                                if (currentValue > 0) {
+                                                  currentValue -= 1;
+                                                  _countControllers[size]![stocks.indexOf(stock)].text = currentValue.toString();
+                                                  stock.shop_quantity = currentValue;
+                                                }
+                                              });
+                                            },
+                                          ),
+                                          Expanded(
+                                            child: TextFormField(
+                                              textAlign: TextAlign.center,
+                                              controller: _countControllers[size]![stocks.indexOf(stock)],
+                                              keyboardType: const TextInputType.numberWithOptions(decimal: false),
+                                              onChanged: (value) {
+                                                final val = int.tryParse(value);
+                                                if (val != null && val >= 0) {
+                                                  stock.shop_quantity = val;
+                                                }
+                                              },
+                                              decoration: const InputDecoration(
+                                                border: InputBorder.none,
+                                                contentPadding: EdgeInsets.symmetric(vertical: 12),
+                                              ),
+                                            ),
+                                          ),
+                                          IconButton(
+                                            icon: const Icon(Icons.add),
+                                            onPressed: () {
+                                              setState(() {
+                                                int currentValue = int.tryParse(_countControllers[size]![stocks.indexOf(stock)].text) ?? 0;
+                                                currentValue += 1;
+                                                _countControllers[size]![stocks.indexOf(stock)].text = currentValue.toString();
+                                                stock.shop_quantity = currentValue;
+                                              });
+                                            },
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+
+                              IconButton(
+                                icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                                onPressed: () => _removeEntry(size, stocks.indexOf(stock)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton.icon(
+                      onPressed: () => _addEntry(size,  double.tryParse(_priceControllersBySize[size]?.text ?? '') ?? 0.0  ,double.tryParse(_rawPriceControllersBySize[size]?.text ?? '') ?? 0.0),
+                      icon: const Icon(Icons.add_circle_outline),
+                      label: const Text('اضافه کردن رنگ'),
+                    ),
+                  ),
+
+                  const Divider(height: 32, color: Colors.black26),
+
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextFormField(
+                          decoration: const InputDecoration(labelText: 'قیمت خام'),
+                          controller: _rawPriceControllersBySize[size],
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          onChanged: (value) {
+                            final list = mapSize[size]!;
+
+                            for (var item in list) {
+                              item.raw_price = double.parse(value);
+                            }
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: TextFormField(
+                          decoration: const InputDecoration(labelText: 'قیمت فروش'),
+                          controller: _priceControllersBySize[size],
+                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          onChanged: (value) {
+                            final list = mapSize[size]!;
+
+                            for (var item in list) {
+                              item.price = double.parse(value);
+                            }
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    decoration: const InputDecoration(labelText: 'تخفیف'),
+                    controller: _discountControllersBySize[size],
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                  ),
+                ],
+              ),
+            ),
+          );
+
+        }).toList(),
+        const SizedBox(height: 24),
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => _addEntry("سایز", 0, 0),
+            icon: const Icon(Icons.add_circle_outline),
+            label: const Text('اضافه کردن یک سایز'),
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
+  }
+}
+
+
+class AddProductDialog extends StatefulWidget {
+  final List<ProductCategoryEntity> categories;
+  AddProductDialog({ required this.categories });
+
+  @override
+  _AddProductDialogState createState() => _AddProductDialogState();
+}
+
+class _AddProductDialogState extends State<AddProductDialog> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController descriptionController = TextEditingController();
+  final TextEditingController datejoinedController = TextEditingController();
+  List<InventoryItemEntity>? entries;
+  int? selected_category;
+  String? status = 'p';
+  File? image = null;
+  File? imageFile;
+
+  static const Map<String, String> statusChoices = {
+    'p': 'انتشار',
+    'd': 'پیش نویس',
+  };
+
+
+  Widget _buildTextField(TextEditingController controller, String label,
+      [TextInputType keyboardType = TextInputType.text, int maxLines = 1]) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+    );
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+    const _chars = 'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz1234567890';
+    Random _rnd = Random();
+    String getRandomString(int length) => String.fromCharCodes(Iterable.generate(
+        length, (_) => _chars.codeUnitAt(_rnd.nextInt(_chars.length))));
+
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+
+    DateTime fullDateTime = DateTime.now();
+    datejoinedController.text = DateFormat('yyyy-MM-dd HH:mm').format(fullDateTime);
+
+    final media = MediaQuery.of(context);
+    return  AlertDialog(
+      backgroundColor: Colors.blue[50],
+        title: const Text('اضافه کردن محصول'),
+        content: SingleChildScrollView(
+          child: SizedBox(
+            width: screenWidth * 0.85,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+
+                    Expanded(
+                      flex: 2,
+                      child: Card(
+                        color: Colors.white,
+                        elevation: 4,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                        margin: const EdgeInsets.all(8),
+                        child: Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Row(
+                            children: [
+                              const Text("عکس اصلی: "),
+                              const SizedBox(width: 10),
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child:  SingleImage(sendImage: (imageFile) => image = imageFile),
+
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    ),
+
+                    const SizedBox(width: 20),
+
+                    Expanded(
+                        flex: 3,
+                        child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+
+                              Card(
+                                color: Colors.white,
+                                elevation: 4,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                margin: const EdgeInsets.all(8),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16),
+                                  child: Column(
+                                    children: [
+
+                                      const SizedBox(height: 16),
+                                      _buildTextField(nameController, 'نام محصول'),
+                                      const SizedBox(height: 12),
+                                      CategorySelector(current_category : null ,categories: widget.categories, all_parents: " ", setcategoryname: (cat) => {
+                                        selected_category = cat
+                                      }),
+                                      const SizedBox(height: 16),
+                                      DropdownButtonFormField<String>(
+                                        value: status,
+                                        decoration: InputDecoration(
+                                          labelText: 'وضعیت انتشار',
+                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                        ),
+                                        items: statusChoices.entries.map((entry) {
+                                          return DropdownMenuItem<String>(
+                                            value: entry.key,
+                                            child: Text(entry.value),
+                                          );
+                                        }).toList(),
+                                        onChanged: (newValue) => status = newValue!,
+                                      ),
+                                      const SizedBox(height: 16),
+                                      _buildTextField(descriptionController, 'توضیحات', TextInputType.multiline),
+                                      InventoryEntry(
+                                        entries_change : (List<InventoryItemEntity> ent) => {setState(() {
+                                          entries = ent;
+                                        })}, delete_entry: (int id) => print(id),
+                                        current_item: [],),
+                                    ],
+                                  ),
+                                ),
+                              )
+                            ]
+                        )
+
+
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        actions: <Widget>[
+          TextButton(
+            child: Text('لغو'),
+            onPressed: () {
+              Navigator.of(context).pop();
+            },
+          ),
+          TextButton(
+            child: Text('ذخیره'),
+            onPressed: () async {
+              ProductEntity newproduct = ProductEntity(
+                id:null,
+                name: nameController.text,
+                description: descriptionController.text,
+                image: image?.path,
+                published: datejoinedController.text,
+                status: status,
+                slug: getRandomString(10),
+                category: selected_category,
+              );
+
+              sl<ProductBloc>().add(SaveProducts(newproduct, entries??[]));
+              // setState(() {
+              //   _selected.add(false);
+              // });
+
+              print(image);
+              setState(() {
+                Navigator.of(context).pop();
+              });
+            },
+          ),
+        ],
+      );
+  }
+}
+
+
+class QrCodeShow extends StatefulWidget {
+  const QrCodeShow({super.key, this.entries, this.product_name});
+  final List<InventoryItemEntity>? entries;
+  final String ? product_name;
+
+  @override
+  State<QrCodeShow> createState() => _QrCodeShowState();
+}
+
+class _QrCodeShowState extends State<QrCodeShow> {
+  final GlobalKey _qrKey = GlobalKey();
+  InventoryItemEntity? selectedEntry;
+
+
+  Future<void> _captureAndShareOrSave({required bool saveToGallery,required GlobalKey qrKey}) async {
+    try {
+      
+      RenderRepaintBoundary boundary =
+          qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+      final directory = await getTemporaryDirectory();
+      final file = File('${directory.path}/qr_temp.png');
+      await file.writeAsBytes(pngBytes);
+
+      if (saveToGallery) {
+        if (Platform.isAndroid) {
+
+        try {
+          await FlutterImageGallerySaver.saveImage(pngBytes);
+        } catch (e) {
+          print('Error saving image: $e');
+        }
+
+    } else if (Platform.isWindows) {
+          // ✅ Windows: Save to desktop
+          final directory = await getApplicationDocumentsDirectory();
+          final filePath = "${directory.path}/barcode_${DateTime.now().millisecondsSinceEpoch}.png";
+          final file = File(filePath);
+          await file.writeAsBytes(pngBytes);
+          print("Saved to Windows path: $filePath");
+        } else {
+          print("This platform is not supported yet.");
+        }
+      } 
+      else {
+        await Share.shareXFiles([XFile(file.path)], text: 'بارکد من');
+      }
+    } catch (e) {
+      print("ERROR: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text("خطا: $e")),
+      );
+    }
+  }
+  
+
+  
+  @override
+  Widget build(BuildContext context) {
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+
+    return 
+    
+    Column(
+      children: [
+        DropdownButton<InventoryItemEntity>(
+            value: selectedEntry,
+            hint: Text("انتخاب کنید"),
+            items: widget.entries!.map((entry) {
+              return DropdownMenuItem<InventoryItemEntity>(
+                value: entry,
+                child: Text("${entry.color} / ${entry.size}"),
+              );
+            }).toList(),
+            onChanged: (val) {
+              setState(() {
+                
+                selectedEntry = val;
+                print("selectedEntry!.barcode : ${selectedEntry!.barcode}");
+              });
+            },
+          ),
+        selectedEntry != null ? 
+          RepaintBoundary(
+            key: _qrKey,
+            child: Center(
+              child: Container(
+                color: Colors.white, 
+                width: screenWidth * 0.4,
+                child: Row(
+                  children: [
+                    Column(
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(2.0, 0, 40.0, 0),
+                          child: QrImageView(
+                            data: selectedEntry!.barcode!,
+                            size: screenWidth * 0.175,
+                            embeddedImageStyle: const QrEmbeddedImageStyle(
+                              size: ui.Size(45, 45),
+                            ),
+                          ),
+                        ),
+                        Text(selectedEntry!.barcode!)
+                      ],
+                    ),
+                    SizedBox(width: 20),
+                    Padding(
+                      padding: const EdgeInsets.all(2.0),
+                      child: Column(
+                        children: [
+                          Image.asset("assets/khalij.png", width: screenWidth * 0.125, height: 100),
+                          const Text("فروشگاه خلیج فارس", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                          Container(
+                            padding: const EdgeInsets.fromLTRB(2.0, 0, 2.0, 0),
+                            width: screenWidth * 0.15,
+                            child: Text(
+                              "${widget.product_name} / ${selectedEntry!.color} / ${selectedEntry!.size}",
+                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ),
+                          Text(
+                            "قیمت : ${selectedEntry!.price} هزار تومان",
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+
+                  ],
+                ),
+              ),
+            ),
+            
+          ) : SizedBox(width: 5,),
+          const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        ElevatedButton.icon(
+                          onPressed: () =>  _captureAndShareOrSave(saveToGallery: true, qrKey: _qrKey),
+                          icon: const Icon(Icons.save_alt),
+                          label: const Text("ذخیره"),
+                        ),
+                        const SizedBox(width: 16),
+                        ElevatedButton.icon(
+                          onPressed: () => _captureAndShareOrSave(saveToGallery: false, qrKey: _qrKey),
+                          icon: const Icon(Icons.share),
+                          label: const Text("اشتراک"),
+                        ),
+                      ],
+                    )
+      ],
+    ); 
+  }
+}
+
+
+class ChangeProductDialog extends StatefulWidget {
+  final ProductEntity row;
+  final List<ProductCategoryEntity> categories;
+  ChangeProductDialog({ super.key,  required this.row , required this.categories});
+
+  @override
+  _ChangeProductDialogState createState() => _ChangeProductDialogState();
+}
+
+class _ChangeProductDialogState extends State<ChangeProductDialog> {
+  bool _initialized = false;
+  late final ImageEntityProductBloc imageEntityBloc;
+  List<ProductImageEntity> productimages = [];
+  List<InventoryItemEntity>? entries;
+  List<int> deleted_entry = [];
+  late TextEditingController titleController;
+  late TextEditingController descriptionController;
+  File? image;
+  int? selected_category;
+  
+
+  
+
+  static const Map<String, String> statusChoices = {
+    'p': 'انتشار',
+    'd': 'پیش نویس',
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    titleController = TextEditingController(text: widget.row.name);
+    descriptionController = TextEditingController(text: widget.row.description);
+
+    imageEntityBloc = sl<ImageEntityProductBloc>();
+
+    imageEntityBloc.add(GetImageProduct(widget.row.id!));
+    imageEntityBloc.add(GetInventoryItemProduct(widget.row.id!));
+  }
+
+  Future<void> shareImagesAndText(List<ProductImageEntity> images, String caption) async {
+    final tempDir = await getTemporaryDirectory();
+
+    final xFiles = await Future.wait(images.map((img) async {
+      final response = await http.get(Uri.parse(img.imageurl!));
+      final file = await File('${tempDir.path}/${DateTime.now().millisecondsSinceEpoch}.jpg')
+          .writeAsBytes(response.bodyBytes);
+      return XFile(file.path);
+    }));
+
+    Share.shareXFiles(xFiles, text: caption);
+  }
+
+  Widget _buildTextField(TextEditingController controller, String label,
+      [TextInputType keyboardType = TextInputType.text, int maxLines = 1]) {
+    return TextField(
+      controller: controller,
+      keyboardType: keyboardType,
+      maxLines: maxLines,
+      decoration: InputDecoration(
+        labelText: label,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      ),
+    );
+  }
+
+
+  @override
+  Widget build(BuildContext context) {
+
+
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+    String detail_of_product = "" ;
+    int total_amount = 0;
+    //print(entries);
+    if(entries != null){
+       for (int i = 0; i < entries!.length; i++){
+        total_amount += entries![i].shop_quantity!;
+        detail_of_product += "رنگ : ${entries![i].color} " " / سایز : ${entries![i].size} " " / قیمت : ${entries![i].price} " " / موجودی : ${entries![i].shop_quantity} عدد \n";
+      }
+      detail_of_product += "موجودی کل : ${total_amount}";
+    }
+   
+
+    return AlertDialog(
+      backgroundColor: Colors.blue[50],
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                title: const Text(
+                  '🛍️ مشخصات محصول',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                ),
+                content: SizedBox(
+                  width: double.maxFinite,
+                  child: BlocConsumer<ImageEntityProductBloc, ImageProductsState>(
+                    bloc: imageEntityBloc,
+                    listener: (ctx, state) {
+                      if (state is ImageProductsDone && !_initialized) {
+                        setState(() {
+                          entries = state.entries;
+                          productimages = state.images;
+                          _initialized = true;
+                        });
+                      }
+                    },
+                    builder: (ctx, state) {
+                        productimages = state.images?? [];
+                        if (!_initialized || state is ImageProductsLoading) {
+                          return const Center(child: CircularProgressIndicator());
+                        }
+                       
+                    return SingleChildScrollView(
+                    child: SizedBox(
+                      
+                      child: 
+                          Column(
+                           crossAxisAlignment: CrossAxisAlignment.stretch,
+                  
+                            children: [
+                              
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                  
+                                children: [
+                                  Expanded(
+                                    flex: 4,
+                                    child: Card(
+                                      color: Colors.white,
+                                      elevation: 4,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                      margin: const EdgeInsets.all(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(12),
+                                        child: Column(
+                                              children: [
+                                                const Text("گالری تصاویر", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                                const SizedBox(height: 12),
+                                                StackImage(
+                                                  screenHeight: screenHeight,
+                                                  screenWidth: screenWidth / 2.5,
+                                                  images: productimages,
+                                                  id: widget.row.id!,
+                                                  onImagesUpdated: (newImages) {
+                                                    setState(() => productimages = newImages);
+                                                  },
+                                                ),
+                                                const SizedBox(height: 16),
+                                                Row(
+                                                  children: [
+                                                    const Text("عکس اصلی: "),
+                                                    const SizedBox(width: 10),
+                                                    ClipRRect(
+                                                      borderRadius: BorderRadius.circular(8),
+                                                      child: widget.row.image!.isNotEmpty
+                                                          ? Image.network("${config.baseUrl}/${widget.row.image}", width: 80, height: 80)
+                                                          : Image.asset("assets/imageholder.jpg", width: 80, height: 80),
+                                                    ),
+                                                    
+                                                      Padding(
+                                                        padding: const EdgeInsets.all(16.0),
+                                                        child: IconButton(
+                                                          
+                                                          icon:  Icon(Icons.share, size: 30,),
+                                                          onPressed: () {
+                                                            if (productimages.isNotEmpty) {
+                                                              shareImagesAndText(productimages, "نام محصول : ${widget.row.name} / توضیحات : ${widget.row.description} \n موجودی ها : \n ${detail_of_product} ");
+                                                            }
+                                                          },
+                                                        ),
+                                                      ),
+                              
+                                                  ],
+                                                ),
+                                                Divider(height: 30),
+                              
+                                                QrCodeShow(entries : entries, product_name: titleController.text,),
+                              
+                                                
+                              
+                                                const Divider(height: 30),
+                                                Container(
+                                                  height: screenHeight,
+                                                  width: screenWidth / 2.5,
+                                                  padding: const EdgeInsets.all(12),
+                                                  decoration: BoxDecoration(
+                                                    color: Colors.white,
+                                                    borderRadius: BorderRadius.circular(16),
+                                                    boxShadow: [
+                                                      BoxShadow(
+                                                        color: Colors.black.withOpacity(0.1),
+                                                        blurRadius: 8,
+                                                        offset: Offset(0, 4),
+                                                      )
+                                                    ],
+                                                  ),
+                                                  child: SingleChildScrollView(
+                                                    child: Column(
+                                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                                      children: detail_of_product
+                                                          .split('\n')
+                                                          .map((line) {
+                                                            final parts = line.split('-');
+                                                            final color = parts.length > 0 ? parts[0].trim() : '';
+                              
+                                                            return Padding(
+                                                              padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                                              child: Column(
+                                                                crossAxisAlignment: CrossAxisAlignment.start,
+                                                                children: [
+                                                                  Text(
+                                                                    color,
+                                                                    style: TextStyle(fontWeight: FontWeight.bold, fontSize: 10),
+                                                                  ),
+                                                                  
+                                                                ],
+                                                              ),
+                                                            );
+                                                          })
+                                                          .toList(),
+                                                    ),
+                                                  ),
+                                                )
+                                              ],
+                                            )
+                              
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 20),
+                                  Expanded(
+                                    flex: 4,
+                                    child: Card(
+                                      color: Colors.white,
+                                      elevation: 4,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+                                      margin: const EdgeInsets.all(8),
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(16),
+                                        child: Column(
+                                              children: [
+                                                SingleImage(sendImage: (imageFile) => image = imageFile),
+                                                const SizedBox(height: 16),
+                                                _buildTextField(titleController, 'نام محصول'),
+                                                const SizedBox(height: 12),
+                                                CategorySelector(
+                                                  current_category: widget.row.category,
+                                                  categories: widget.categories,
+                                                  all_parents: widget.row.all_parents!.join(' > '),
+                                                  setcategoryname: (cat) => selected_category = cat,
+                                                ),
+                                                const SizedBox(height: 16),
+                                                DropdownButtonFormField<String>(
+                                                  value: widget.row.status ?? 'p',
+                                                  decoration: InputDecoration(
+                                                    labelText: 'نوع خرید',
+                                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                                  ),
+                                                  items: statusChoices.entries.map((entry) {
+                                                    return DropdownMenuItem<String>(
+                                                      value: entry.key,
+                                                      child: Text(entry.value),
+                                                    );
+                                                  }).toList(),
+                                                  onChanged: (newValue) => widget.row.status = newValue!,
+                                                ),
+                                                const SizedBox(height: 16),
+                                                _buildTextField(descriptionController, 'توضیحات', TextInputType.multiline),
+                                                Container(
+                                                  width: screenWidth,
+                                                  height: (screenHeight*entries!.length+200) ,
+                                                  child: InventoryEntry(
+                                                    entries_change: (List<InventoryItemEntity> ent) => setState(() => entries = ent),
+                                                    delete_entry: (int id) => deleted_entry.add(id),
+                                                    current_item: entries,
+                                                    
+                                                                                
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                    ),
+                  );
+                  }),
+                ),
+                actionsPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                actions: <Widget>[
+                  TextButton.icon(
+                    icon: const Icon(Icons.close, color: Colors.red),
+                    label: const Text('لغو', style: TextStyle(color: Colors.red)),
+                    onPressed: () => Navigator.of(context).pop(),
+                  ),
+                  ElevatedButton.icon(
+                    icon: const Icon(Icons.save),
+                    label: const Text('ذخیره'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                    ),
+                    onPressed: () async {
+                      ProductEntity newproduct = ProductEntity(
+                        id: null,
+                        name: titleController.text,
+                        description: descriptionController.text,
+                        image: image?.path,
+                        published: widget.row.published,
+                        status: widget.row.status,
+                        slug: widget.row.slug,
+                        category: selected_category ?? widget.row.category,
+                      );
+                      sl<ProductBloc>().add(UpdateProduts(newproduct, entries!, deleted_entry));
+                      Navigator.of(context).pop();
+                    },
+                  ),
+                ],
+              );
+    
+  }
+}
+
+
+
+
+class ProductListWidget extends StatefulWidget {
+  const ProductListWidget({super.key});
+
+  @override
+  State<ProductListWidget> createState() => _ProductListWidgetState();
+}
+
+class _ProductListWidgetState extends State<ProductListWidget> {
+  
+
+  @override
+  Widget build(BuildContext context) {
+    double screenHeight = MediaQuery.of(context).size.height;
+    double screenWidth = MediaQuery.of(context).size.width;
+
+    return  BlocProvider<ProductBloc>.value(
+      value: sl<ProductBloc>()..add(const GetProducts("","")),
+      child:Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+      ),
+      margin: EdgeInsets.fromLTRB(screenWidth*0.05, screenHeight*0.05, screenWidth*0.05, screenHeight*0.05),
+      
+      child: ListTileSelectExample(),));
+  }
+}
+
+
+
+class ListTileSelectExample extends StatefulWidget {
+  const ListTileSelectExample({super.key});
+
+  @override
+  ListTileSelectExampleState createState() => ListTileSelectExampleState();
+}
+
+class ListTileSelectExampleState extends State<ListTileSelectExample> {
+  late List<ProductEntity> rows;
+  late List<ProductCategoryEntity> categories;
+  late List<ProductImageEntity> images;
+  bool isSelectionMode = false;
+  late int listLength ;
+  late List<bool> _selected = [];
+  late List<int> _selectedproductid = [];
+  bool _selectAll = false;
+  
+  int? currentPage = 1;
+  int? totalPages = 0 ;//(sl<ProductManager>().count??1 / 50).ceil();
+
+  String? searchText = "";
+  String? selected_category;
+  //for category in buildCategoryList function
+  
+  
+
+  static const Map<String, String> statusChoices = {
+      'p': 'انتشار',
+      'd': 'پیش نویس',
+  };
+
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _selected.clear();
+    super.dispose();
+  }
+
+
+  Future<bool> showConfirmationDialog(BuildContext context) async {
+    return await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('تأیید عملیات'),
+          content: const Text('آیا مطمئن هستید؟'),
+          actions: <Widget>[
+            TextButton(
+              child: const Text('خیر'),
+              onPressed: () {
+                Navigator.of(context).pop(false);  
+              },
+            ),
+            TextButton(
+              child: const Text('بله'),
+              onPressed: () {
+                Navigator.of(context).pop(true);  
+              },
+            ),
+          ],
+        );
+      },
+    ) ?? false; 
+  }
+
+  // This function is called whenever the text field changes
+  void _runFilter(String enteredKeyword) {
+    if (enteredKeyword == "" || enteredKeyword.isEmpty) {
+      print("enteredKeyword $enteredKeyword");
+      sl<ProductManager>().subject = "";
+        currentPage = 1;
+ 
+      
+      sl<ProductBloc>().add(GetProducts("", ""));
+      // if the search field is empty or only contains white-space, we'll display all users
+    } else {
+      print("enteredKeyword in secend if $enteredKeyword");
+      sl<ProductManager>().subject = enteredKeyword;
+      sl<ProductBloc>().add(GetProducts(enteredKeyword,""));
+  
+        totalPages = ((sl<ProductManager>().count??1) / 50).ceil();
+
+    }
+  }
+
+  void add_product()  {
+    
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => AddProductDialog(
+        categories: categories,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    
+    double iconsize = MediaQuery.of(context).size.height*0.035;
+    return Scaffold(
+      appBar: AppBar(
+        toolbarHeight: MediaQuery.of(context).size.height*0.1,
+        backgroundColor: Colors.white,
+        title: Padding( 
+          padding: EdgeInsets.all( MediaQuery.of(context).size.height*0.01), 
+          child: const Text(
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              ),
+          'لیست محصولات',
+          ),),
+        leading: Padding(padding: EdgeInsets.fromLTRB(0,0,MediaQuery.of(context).size.height*0.025,0) ,
+          child: isSelectionMode
+            ? IconButton(
+                icon: const Icon(Icons.close),
+                onPressed: () {
+                  setState(() {
+                    print("clear aLL of element");
+                    _selectedproductid.clear();
+                    isSelectionMode = false;
+                  });
+                },
+              )
+            : Icon(Icons.grid_on),),
+        actions: <Widget>[Padding(padding: EdgeInsets.fromLTRB(MediaQuery.of(context).size.height*0.02, 0, 0, 0),
+          child :
+          IconButton(
+              icon:  Icon(Icons.add, size: iconsize,),
+              onPressed: () {
+                add_product();
+              },
+            ),
+            ),
+
+          if (isSelectionMode)
+            IconButton(icon: Icon(Icons.delete, size: iconsize,), color: Colors.red,
+             onPressed: () async { 
+              print("productid : ${_selectedproductid}");
+              bool confirmed = await showConfirmationDialog(context);
+                if (confirmed){
+                  sl<ProductBloc>().add(DeleteProducts(_selectedproductid));
+                }
+              }
+              
+            ),
+
+          if (isSelectionMode)
+          Padding(padding: EdgeInsets.fromLTRB(MediaQuery.of(context).size.height*0.020, 0, MediaQuery.of(context).size.height*0.020, 0),
+            child :TextButton(
+                child: !_selectAll
+                    ? const Text(
+                        'select all',
+                        style: TextStyle(color: Colors.red, fontSize: 15),
+                      )
+                    : const Text(
+                        'unselect all',
+                        style: TextStyle(color: Colors.grey, fontSize: 15),
+                      ),
+                      
+                onPressed: () {
+                  _selectAll = !_selectAll;
+                  setState(() {
+                    _selected =
+                        List<bool>.generate(listLength, (_) => _selectAll);
+                    if (_selectAll){
+                      for (int i = 0; i < listLength; i++) {
+                        _selectedproductid.add(rows[i].id!);
+                      }
+                      print("productid : ${_selectedproductid}");
+                    }
+                    else{
+                      print("clear aLL of element");
+                      _selectedproductid.clear();
+                    }
+                  });
+                }),)
+        ],
+      ),
+      body:_buildbody()
+      );
+  }
+
+  _buildbody() {
+    
+    final width = MediaQuery.of(context).size.width * 0.3;
+    // print("sl<ProductManager>().count : ${sl<ProductManager>().count} / floor :  ${((sl<ProductManager>().count??1) / 10).ceil()}");
+    return Column(
+      children: [
+        Center(
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.grey[200],
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  offset: const Offset(0, 3),
+                  blurRadius: 5,
+                ),
+              ],
+              border: Border.all(color: Colors.grey[400]!),
+            ),
+            child: Padding(
+              padding:  EdgeInsets.fromLTRB(width, 10, width, 10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Row(
+                      children: [
+                        const SizedBox(height: 12),
+                                      // CategorySelector(
+                                      //             current_category: null,
+                                      //             categories: categories,
+                                      //             all_parents: "widget.row.all_parents!.join(' > ')",
+                                      //             setcategoryname: (cat) {for(int i = 0 ; i<=categories.length; i++){
+                                      //               if(categories[i].id == cat){
+                                      //                 selected_category = categories[i].name;
+                                      //               }
+                                      //             }
+                                      //             },
+                                      //           ),
+                        Expanded(
+                          child: TextField(
+                            maxLines: null, 
+                            onChanged: (value) {
+                              searchText = value;
+                            },
+                            decoration: const InputDecoration(
+                              labelText: "نام محصول",
+                              contentPadding: EdgeInsets.symmetric(vertical: 8.0, horizontal: 12.0),
+                              border: OutlineInputBorder(), 
+                            ),
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            _runFilter(searchText ?? '');
+                          },
+                          icon: const Icon(Icons.search),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.blue,
+                            foregroundColor: Colors.white,
+                          ),
+                        ),
+                        IconButton(
+                          onPressed: () {
+                            setState(() {
+                              searchText = '';
+                              
+                            });
+                            _runFilter('');
+                          },
+                          icon: const Icon(Icons.refresh),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 8),
+                  
+                ],
+              ),
+            ),
+          ),
+        )
+        ,
+        Expanded(
+          child: BlocListener<ProductBloc, ProductState>(
+            listener: (context, state) {
+              if (state is ProductsDone) {
+                print("bloc listener ... ");
+                setState(() {
+                    totalPages = ((sl<ProductManager>().count??1) / 50).ceil();
+
+                  });
+               
+              }
+            },
+            child:BlocBuilder<ProductBloc, ProductState>(
+              builder : (_, state){
+                print("the state is rebuilding widget! ");
+                if (state is ProductsLoading){
+                  print("bloc builder account loading... ");
+                  return const Center(child: CircularProgressIndicator());
+                }
+                else if (state is ProductsDone){
+                  print("bloc builder product done... ");
+          
+          
+                  // images = state.images!;
+                  rows = state.products;
+                  categories = state.categories;
+                  listLength = state.products.length;
+
+                  
+                  
+
+                  if (_selected.isEmpty) {
+                    _selected = List<bool>.generate(listLength, (_) => _selectAll);
+                  }
+                
+                  return Container(
+                  decoration: const BoxDecoration(color: Colors.white),
+                  child: Container(
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          ),
+                        child: GridBuilder(
+                            categories: categories,
+                            // productimages:images,
+                            rows: rows,
+                            isSelectionMode: isSelectionMode,
+                            selectedList: _selected,
+                            selectedProductid: _selectedproductid,
+                            onSelectionChange: (bool x) {
+                              setState(() {
+                                isSelectionMode = x;
+                              });
+                            },
+                          ),
+                      )  
+                    );
+                  }
+                  else{
+                    return const SizedBox();
+                  }
+                })
+              ),
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FilledButton.icon(
+              onPressed: currentPage! > 1
+                  ? () {
+                      setState(() {
+                        currentPage = currentPage! - 1;
+                      });
+                      sl<ProductBloc>().add(GetProducts("", "$currentPage"));
+                    }
+                  : null,
+              icon: const Icon(Icons.arrow_back, size: 20),
+              label: const Text("قبلی"),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                backgroundColor: Colors.blueAccent,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.grey.shade300,
+                disabledForegroundColor: Colors.grey.shade600,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8), // میشه صفر هم گذاشت
+                ),
+              ),
+            ),
+            const SizedBox(width: 20),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: Colors.grey.shade100,
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(color: Colors.grey.shade300),
+              ),
+              child: Text(
+                "صفحه $currentPage از $totalPages",
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black87,
+                ),
+              ),
+            ),
+            const SizedBox(width: 20),
+            FilledButton.icon(
+              onPressed: currentPage! < totalPages!
+                  ? () {
+                      setState(() {
+                        currentPage = currentPage! + 1;
+                      });
+                      sl<ProductBloc>().add(GetProducts("", "$currentPage"));
+                    }
+                  : null,
+              icon: const Icon(Icons.arrow_forward, size: 20),
+              label: const Text("بعدی"),
+              style: FilledButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                backgroundColor: Colors.blueAccent,
+                foregroundColor: Colors.white,
+                disabledBackgroundColor: Colors.grey.shade300,
+                disabledForegroundColor: Colors.grey.shade600,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8), // میشه صفر هم گذاشت
+                ),
+              ),
+            ),
+          ],
+        )
+
+      ],
+    );
+  }
+}
+
+
+class GridBuilder extends StatefulWidget {
+  GridBuilder({
+    super.key,
+    required this.selectedList,
+    required this.isSelectionMode,
+    required this.onSelectionChange,
+    required this.rows,
+    // required this.productimages,
+    required this.categories,
+    required this.selectedProductid,
+  });
+  late List<ProductCategoryEntity> categories;
+  late List<int> selectedProductid;
+  late List<ProductEntity> rows;
+  // late List<ProductImageEntity> productimages;
+  final bool isSelectionMode;
+  final ValueChanged<bool>? onSelectionChange;
+  final List<bool> selectedList;
+
+  @override
+  GridBuilderState createState() => GridBuilderState();
+}
+
+class GridBuilderState extends State<GridBuilder> {
+  late ScrollController _scrollController;
+  bool isLoading = false;
+  
+
+
+  static const Map<String, String> statusChoices = {
+      'p': 'انتشار',
+      'd': 'پیش نویس',
+  };
+
+
+  void _onScroll() {
+    if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
+      if (!isLoading && sl<ProductManager>().nextPageUrl != null) {
+        isLoading = true;
+        // sl<ProductBloc>().add(LoadMoreProducts(_foundUsers, sl<ProductManager>().subject??""));
+      }
+    }
+  }
+
+  
+
+  void _toggle(int index, int id) {
+    if (widget.isSelectionMode) {
+      setState(() {
+        widget.selectedList[index] = !widget.selectedList[index];
+        if (widget.selectedProductid.contains(id)) {
+            widget.selectedProductid.remove(id);
+          }
+          else{
+            widget.selectedProductid.add(id);
+          }
+      });
+    }
+  }
+
+  void _handleTap(int index, int id) {
+    if(widget.isSelectionMode){
+      _toggle(index, id);
+    }
+    else{
+      _showDetailsDialog(context, widget.rows[index]);
+    }
+  }
+
+  List<ProductEntity> _foundUsers = [];
+  @override
+  initState() {
+    _scrollController = ScrollController()..addListener(_onScroll);
+    _foundUsers = widget.rows;
+    
+    super.initState();
+  }
+
+
+
+  Future<void> _showDetailsDialog(BuildContext context, ProductEntity row) async {
+    showDialog(
+      
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => ChangeProductDialog(row: row, categories: widget.categories),
+      
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    int size;
+    double width = MediaQuery.of(context).size.width ;
+    double height = MediaQuery.of(context).size.height ;
+    if (width > 800 ){size = 4;}
+    else if (width < 400 ){size =  2;}
+    else {size = 3;}
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // double rowHeight = constraints.maxHeight;
+        // double rowWidth = constraints.maxWidth;
+
+        return Column(
+          children: [
+            
+            Expanded(
+              child: GridView.builder(
+                  itemCount: _foundUsers.length,  
+                  gridDelegate:  SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: size),
+                  itemBuilder: (_, int index) {
+                    
+                    //print("sl<AccountManager>().nextPageUrl : ${sl<AccountManager>().nextPageUrl}");
+                    //print("${index} / ${_foundUsers.length}, $isLoading");
+                    // if (index == _foundUsers.length) {
+                    //   print("load more ...");
+                    //   if (sl<ProductManager>().nextPageUrl == null) return const SizedBox(); 
+                    //   isLoading = false;
+                    //   return const Center(child: CircularProgressIndicator());
+                      
+                    // }
+
+                    ProductEntity row = _foundUsers[index];
+
+                    return Container(
+                      decoration: BoxDecoration(),
+                      height: height,
+                      //padding: EdgeInsets.fromLTRB(0, 10,0, 10),
+                      child: InkWell(
+                        onTap: () => _handleTap(index, row.id!),
+                        onLongPress: () {
+                          if (!widget.isSelectionMode) {
+                            setState(() {
+                              widget.selectedList[index] = true;
+                              widget.selectedProductid.add(row.id!);
+                              
+                            });
+                            widget.onSelectionChange!(true);
+                          }
+                        },
+                        child: GridTile(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              double rowHeight = constraints.maxHeight;
+                              double rowWidth = constraints.maxWidth;
+                              return 
+                                  Container(
+                                    
+                                    padding: EdgeInsets.all(rowHeight*0.08),
+                                    //height: rowHeight * 2,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      border: Border.all(color: Colors.grey, width:0.25),
+                                    ),
+                                    child: Table(
+                                      columnWidths: const <int, TableColumnWidth>{
+                                        0: IntrinsicColumnWidth(),
+                                      },
+                                      defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+                                      children: <TableRow>[
+                                        // 📸 تصویر محصول
+                                        TableRow(
+                                          children: <Widget>[
+                                            TableCell(
+                                              verticalAlignment: TableCellVerticalAlignment.top,
+                                              child: SizedBox(
+                                              height: rowHeight * 0.60,
+                                              child: Stack(
+                                                children: [
+                                                  
+                                                  Positioned.fill(
+                                                    child: row.image != null && row.image!.isNotEmpty
+                                                        ? Image.network("${config.baseUrl}/${row.image}", fit: BoxFit.cover)
+                                                        : Image.asset("assets/imageholder.jpg", fit: BoxFit.cover),
+                                                  ),
+                                                  
+                                                  if (widget.isSelectionMode)
+                                                    Positioned(
+                                                      top: 4,
+                                                      right: 4,
+                                                      child: Checkbox(
+                                                        value: widget.selectedList[index],
+                                                        onChanged: (bool? x) {
+                                                          _toggle(index, row.id!);
+                                                        },
+                                                      ),
+                                                    ),
+                                                ],
+                                            ),))
+                                            
+                                            
+                                          ],
+                                        ),
+                                        
+                                        
+                                        TableRow(
+                                          children: <Widget>[
+                                            ConstrainedBox(
+                                              constraints: BoxConstraints(
+                                                maxWidth: rowWidth,
+                                              ),
+                                              child: Container(
+                                                padding: EdgeInsets.all(rowWidth * 0.001),
+                                                color: Colors.white,
+                                                child: Column(
+                                                  mainAxisSize: MainAxisSize.min, 
+                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  children: [
+                                                    
+                                                    Center(
+                                                      child: Text(
+                                                        row.name ?? '',
+                                                        style: TextStyle(
+                                                          fontSize: MediaQuery.of(context).size.width < 600 ? 10.0 : 12.0,
+                                                          fontWeight: FontWeight.w800,
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    SizedBox(height: 4),
+                                                    Center(
+                                                      child: Text(
+                                                        "${row.price} تومان",
+                                                        style: TextStyle(
+                                                          fontSize: MediaQuery.of(context).size.width < 600 ? 8.0 : 10.0,
+                                                          fontWeight: FontWeight.w600,
+                                                          decoration: row.is_available == false
+                                                              ? TextDecoration.lineThrough
+                                                              : TextDecoration.none,
+                                                          decorationColor: Colors.red,
+                                                          decorationThickness: 2.0, 
+                                                        ),
+                                                        overflow: TextOverflow.ellipsis,
+                                                        maxLines: 1,
+                                                      ),
+                                                    ),
+                                                    SizedBox(height: 4),
+                                                    Center(
+                                                      child: Text(
+                                                        row.is_available == true ? 'موجود' : 'ناموجود',
+                                                        style: TextStyle(
+                                                          color: row.is_available == true ? Colors.green[700] : Colors.red[700],
+                                                          fontWeight: FontWeight.bold,
+                                                          fontSize: MediaQuery.of(context).size.width < 600 ? 8.0 : 10.0,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      
+                                      ],
+                                    )
+                                  
+                                  );
+                                  
+                                
+                            },
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+            ),
+            
+          ],
+        );
+      }
+    );
+  }
+}
