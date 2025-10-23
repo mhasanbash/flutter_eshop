@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:app/core/constants/constants.dart';
 import 'package:app/features/account_list_edit/Data/models/account.dart';
+import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
 import 'package:app/functions/token_function.dart';
@@ -175,51 +176,6 @@ class AccountApiService {
     }
   }
 
-
-  Future<String> getLastUpdate() async {
-
-    await addTokenToRequest();
-    try {
-      
-      final response = await api.get('/account/last_update/');
-
-      
-      if (response.statusCode == 200) {
-        print("data success fully get it from /account/last_update/");
-        final data = response.data['last_updated']; 
-        return data.toString();
-
-      } else {
-        throw Exception('Failed to load accounts from /account/last_update/');
-      }
-    } catch (e) {
-      print('Error fetching accounts: $e');
-      return "faild";
-    }
-  }
-
-  Future<String> setLastUpdate(String lastUpdate) async {
-
-    await addTokenToRequest();
-    try {
-      
-      final response = await api.post('/account/last_update_set/', data: {'last_updated': lastUpdate});
-
-      
-      if (response.statusCode == 201) {
-        print("data success fully get it from /account/last_update_set/");
-        final data = response.data['last_updated']; 
-        return data.toString();
-
-      } else {
-        throw Exception('Failed to set accounts last update from  /account/last_update_set/');
-      }
-    } catch (e) {
-      print('Error fetching accounts: $e');
-      return "faild";
-    }
-  }
-
   
   Future<AccountModel?> getaAccountRequest(String phoneNumber) async {
     await addTokenToRequest();
@@ -251,5 +207,86 @@ class AccountApiService {
     }
   }
 
+  Future<List<ChatModel>?> getChatsRequest() async {
+    await addTokenToRequest();
+    
+    try {
+      
+      final response = await api.get('/chat/chat_list/',options: Options(
+        validateStatus: (status) {
+          return status != null && status >= 200 && status <= 404;
+        },
+      ),);
+
+      
+      if (response.statusCode == 200) {
+        final data = response.data;
+        print(data);
+        print("data success fully get it from /chat/chat_list/");
+        if (data is List) {
+          final chats = data
+              .map((item) => ChatModel.fromJson(Map<String, dynamic>.from(item)))
+              .toList();
+
+          return chats;
+        } else {
+          print("⚠️ Unexpected data format: $data");
+          return [];
+        }
+      } 
+      else if (response.statusCode == 404) {
+        return null;
+      }
+      else {
+        throw Exception('Failed to load chats');
+      }
+    } catch (e) {
+      print('Error fetching chats: $e');
+      rethrow;
+    }
+  }
+
+  Future<List<MessageModel>?> getMessagesRequest(int user_id) async {
+    await addTokenToRequest();
+    
+    try {
+      
+      final response = await api.get('/chat/msg_list_user/$user_id',options: Options(
+        validateStatus: (status) {
+          return status != null && status >= 200 && status <= 404;
+        },
+      ),);
+
+      
+      if (response.statusCode == 200) {
+        final data = response.data;
+        print(data);
+        print("data success fully get it from /chat/msg_list_user/$user_id");
+        if (data is List) {
+          final chats = data
+              .map((item) => MessageModel.fromJson(Map<String, dynamic>.from(item)))
+              .toList();
+
+          return chats;
+        } else {
+          print("⚠️ Unexpected data format: $data");
+          return [];
+        }
+      } 
+      else if (response.statusCode == 404) {
+        return null;
+      }
+      else {
+        throw Exception('Failed to load msgs');
+      }
+    } catch (e) {
+      print('Error fetching msgs: $e');
+      rethrow;
+    }
+  }
+
 }
+
+
+
  

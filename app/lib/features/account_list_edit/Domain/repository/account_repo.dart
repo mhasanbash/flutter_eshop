@@ -1,4 +1,5 @@
 import 'package:app/core/resources/data_statet.dart';
+import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 
 abstract class AccountRepository{
@@ -17,6 +18,8 @@ abstract class AccountRepository{
 
   Future<String?> getRefrenceName(String ref_code);
 
+  Future<List<ChatModel>?> getChats();
 
-  
+  Future<List<MessageModel>?> getMessages(int user_id);
+
 }

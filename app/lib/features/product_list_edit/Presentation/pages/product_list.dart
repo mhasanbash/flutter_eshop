@@ -1,4 +1,4 @@
-import 'dart:ffi';
+// import 'dart:ffi';
 import 'dart:io';
 import 'dart:math';
 import 'package:app/features/product_list_edit/Data/models/product.dart';
@@ -19,7 +19,7 @@ import 'package:intl/intl.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-
+// import 'dart:html' as html;
 
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 
@@ -1061,50 +1061,143 @@ class _QrCodeShowState extends State<QrCodeShow> {
   InventoryItemEntity? selectedEntry;
 
 
-  Future<void> _captureAndShareOrSave({required bool saveToGallery,required GlobalKey qrKey}) async {
-    try {
-      
-      RenderRepaintBoundary boundary =
-          qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-      Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      final directory = await getTemporaryDirectory();
-      final file = File('${directory.path}/qr_temp.png');
-      await file.writeAsBytes(pngBytes);
+//   Future<void> _captureAndShareOrSave({
+//   required bool saveToGallery,
+//   required GlobalKey qrKey,
+//   required BuildContext context,
+//   String shareText = 'بارکد من',
+// }) async {
+//   try {
+//     // گرفتن تصویر از ویجت
+//     RenderRepaintBoundary boundary =
+//         qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+//     ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+//     ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+//     Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      if (saveToGallery) {
-        if (Platform.isAndroid) {
+//     if (kIsWeb) {
+//       if (saveToGallery) {
+//         // دانلود تصویر روی وب
+//         final blob = html.Blob([pngBytes]);
+//         final url = html.Url.createObjectUrlFromBlob(blob);
+//         final anchor = html.AnchorElement(href: url)
+//           ..setAttribute(
+//               "download", "qr_code_${DateTime.now().millisecondsSinceEpoch}.png")
+//           ..click();
+//         html.Url.revokeObjectUrl(url);
+//         ScaffoldMessenger.of(context).showSnackBar(
+//           const SnackBar(content: Text("تصویر برای دانلود آماده شد")),
+//         );
+//       } else {
+//         // Web Share API واقعی
+//         final blob = html.Blob([pngBytes], 'image/png');
+//         final file = html.File([blob], 'qr_code.png', {'type': 'image/png'});
 
-        try {
+//         try {
+//           if (html.window.navigator.share != null) {
+//             // مرورگر موبایل مدرن
+//             await html.window.navigator.share({
+//               'files': [file],
+//               'text': shareText,
+//             });
+//           } else {
+//             // fallback: فقط متن کپی شود
+//             html.window.navigator.clipboard?.writeText(shareText);
+//             ScaffoldMessenger.of(context).showSnackBar(
+//               const SnackBar(
+//                   content: Text(
+//                       "متن به کلیپ‌بورد کپی شد. لطفاً در مقصد Paste کنید.")),
+//             );
+//           }
+//         } catch (e) {
+//           // fallback امن
+//           html.window.navigator.clipboard?.writeText(shareText);
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             const SnackBar(
+//                 content: Text(
+//                     "متن به کلیپ‌بورد کپی شد. لطفاً در مقصد Paste کنید.")),
+//           );
+//         }
+//       }
+//     } else {
+//       // بقیه پلتفرم‌ها: Android, iOS, Windows, macOS
+//       final directory = await getTemporaryDirectory();
+//       final file = File('${directory.path}/qr_temp.png');
+//       await file.writeAsBytes(pngBytes);
+
+//       if (saveToGallery) {
+//         if (Platform.isAndroid || Platform.isIOS) {
+//           await FlutterImageGallerySaver.saveImage(pngBytes);
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             const SnackBar(content: Text("تصویر ذخیره شد")),
+//           );
+//         } else if (Platform.isWindows || Platform.isMacOS) {
+//           final directory = await getApplicationDocumentsDirectory();
+//           final filePath =
+//               "${directory.path}/qr_code_${DateTime.now().millisecondsSinceEpoch}.png";
+//           final file = File(filePath);
+//           await file.writeAsBytes(pngBytes);
+//           ScaffoldMessenger.of(context).showSnackBar(
+//             SnackBar(content: Text("تصویر ذخیره شد: $filePath")),
+//           );
+//         } else {
+//           print("این پلتفرم پشتیبانی نمی‌شود.");
+//         }
+//       } else {
+//         // اشتراک‌گذاری فایل + متن
+//         await Share.shareXFiles([XFile(file.path)], text: shareText);
+//       }
+//     }
+//   } catch (e) {
+//     print("ERROR: $e");
+//     ScaffoldMessenger.of(context).showSnackBar(
+//       SnackBar(content: Text("خطا: $e")),
+//     );
+//   }
+// }
+
+    Future<void> _captureAndShareOrSave({required bool saveToGallery,required GlobalKey qrKey}) async 
+{ 
+  try 
+  { 
+    RenderRepaintBoundary boundary = qrKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+    ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+    ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+    Uint8List pngBytes = byteData!.buffer.asUint8List();
+    final directory = await getTemporaryDirectory();
+    final file = File('${directory.path}/qr_temp.png'); 
+    await file.writeAsBytes(pngBytes); 
+    if (saveToGallery) 
+    { 
+      if (Platform.isAndroid) 
+      { 
+        try 
+        { 
           await FlutterImageGallerySaver.saveImage(pngBytes);
-        } catch (e) {
-          print('Error saving image: $e');
-        }
-
-    } else if (Platform.isWindows) {
-          // ✅ Windows: Save to desktop
+          
+        } catch (e) 
+        { 
+          print('Error saving image: $e'); 
+        } 
+        } else if (Platform.isWindows) 
+        { 
+          // ✅ Windows: Save to desktop 
           final directory = await getApplicationDocumentsDirectory();
           final filePath = "${directory.path}/barcode_${DateTime.now().millisecondsSinceEpoch}.png";
-          final file = File(filePath);
-          await file.writeAsBytes(pngBytes);
+          final file = File(filePath); await file.writeAsBytes(pngBytes);
           print("Saved to Windows path: $filePath");
-        } else {
+        } else { 
           print("This platform is not supported yet.");
-        }
-      } 
-      else {
-        await Share.shareXFiles([XFile(file.path)], text: 'بارکد من');
-      }
-    } catch (e) {
-      print("ERROR: $e");
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("خطا: $e")),
-      );
+          } 
+        } else { 
+          await Share.shareXFiles([XFile(file.path)], text: 'بارکد من');
+          } 
+        } catch (e) { 
+          print("ERROR: $e");
+           ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text("خطا: $e")), ); 
+           } 
     }
-  }
-  
 
   
   @override
@@ -1193,12 +1286,14 @@ class _QrCodeShowState extends State<QrCodeShow> {
                       children: [
                         ElevatedButton.icon(
                           onPressed: () =>  _captureAndShareOrSave(saveToGallery: true, qrKey: _qrKey),
+                          // onPressed: () =>  _captureAndShareOrSave(saveToGallery: true, qrKey: _qrKey, context: context,),
                           icon: const Icon(Icons.save_alt),
                           label: const Text("ذخیره"),
                         ),
                         const SizedBox(width: 16),
                         ElevatedButton.icon(
                           onPressed: () => _captureAndShareOrSave(saveToGallery: false, qrKey: _qrKey),
+                          // onPressed: () => _captureAndShareOrSave(saveToGallery: false, qrKey: _qrKey, context: context,),
                           icon: const Icon(Icons.share),
                           label: const Text("اشتراک"),
                         ),

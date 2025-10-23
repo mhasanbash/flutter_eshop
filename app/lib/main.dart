@@ -1,4 +1,6 @@
+import 'package:app/features/account_list_edit/Presentation/bloc/chats/chat_bloc.dart';
 import 'package:app/features/account_list_edit/Presentation/pages/account_list.dart';
+import 'package:app/features/account_list_edit/Presentation/pages/chat_list.dart';
 import 'package:app/features/product_list_edit/Presentation/pages/product_list.dart';
 import 'package:app/features/sale_list_edit/Presentation/bloc/bloc_sales/sales_bloc.dart';
 import 'package:app/features/sale_list_edit/Presentation/bloc/order_bloc.dart';
@@ -55,6 +57,7 @@ class MyApp extends StatelessWidget {
           '/report': (context) => ReportList(),
           '/reportOfBuy': (context) => ReportBuyList(),
           '/sales': (context) => SalesList(),
+          '/chats': (context) => ChatPage(),
         },
       );
   }
@@ -214,6 +217,36 @@ class _SalesListState extends State<SalesList> {
       body: BlocProvider<SaleBloc>.value(
       value: sl<SaleBloc>()..add(GetSaleReport('day')),
       child: ReportChart())
+    );
+  }
+}
+
+
+
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key});
+
+  @override
+  _ChatPageState createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  @override
+  Widget build(BuildContext context) {
+    double screenHeight = MediaQuery.of(context).size.height;
+
+    return Scaffold(
+      backgroundColor: const Color.fromARGB(255, 216, 237, 255),
+      appBar: AppBar(
+        title: Text('فروشگاه خلیج فارس'),
+        backgroundColor: Colors.blue[300],
+        toolbarHeight: screenHeight * 0.1,
+      ),
+      drawer: MyNavigationDrawer(),
+      body: BlocProvider.value(
+      value: sl<ChatBloc>()..add(GetChats()),
+      child:ChatList(),
+      )
     );
   }
 }

@@ -8,9 +8,12 @@ import 'package:app/features/account_list_edit/Domain/usecase/get_a_account.dart
 import 'package:app/features/account_list_edit/Domain/usecase/get_account.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/get_account_db.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/add_account.dart';
+import 'package:app/features/account_list_edit/Domain/usecase/get_chats.dart';
+import 'package:app/features/account_list_edit/Domain/usecase/get_meesages.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/get_reference.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/update_account.dart';
 import 'package:app/features/account_list_edit/Presentation/bloc/account/local/bloc/account_bloc.dart';
+import 'package:app/features/account_list_edit/Presentation/bloc/chats/chat_bloc.dart';
 import 'package:app/features/product_list_edit/Data/models/product.dart';
 
 import 'package:app/features/product_list_edit/Data/repository/product_repo_impl.dart';
@@ -56,7 +59,8 @@ import 'package:app/features/sale_list_edit/Domain/repository/order_repo.dart';
 final sl = GetIt.instance;
 
 // const String baseURL= "http://192.168.100.10:8000";
-const String ip= "192.168.100.10";
+// const String ip= "192.168.100.10";
+const String ip= "192.168.100.10:81";
 // const String ip= "127.0.0.1";
 //const String baseURL= "http://10.207.62.58:8000";
 // const String baseURL= "http://127.0.0.1:8000";
@@ -65,12 +69,12 @@ const String password= "";
 
 
 class ConfigService {
-  String _baseUrl = "http://${ip}:81";
+  String _baseUrl = "http://${ip}";
 
   String get baseUrl => _baseUrl;
 
   void setBaseUrl(String ip) {
-    _baseUrl = "http://$ip:81";
+    _baseUrl = "http://$ip";
   }
 }
 
@@ -115,6 +119,9 @@ Future<void> initializeDependencies() async {
   sl.registerSingleton<UpdateAccountUseCase>(UpdateAccountUseCase(sl()));
 
   sl.registerSingleton<GetaAccountUseCase>(GetaAccountUseCase(sl()));
+
+  sl.registerSingleton<GetChatUseCase>(GetChatUseCase(sl()));
+  sl.registerSingleton<GetMessageUseCase>(GetMessageUseCase(sl()));
 
   // Product Use Case
   sl.registerSingleton<GetProductUseCase>(GetProductUseCase(sl()));
@@ -164,6 +171,8 @@ Future<void> initializeDependencies() async {
     AccountBloc(sl(), sl(), sl(), sl())
   );
   sl.registerSingleton<AccountManager>(AccountManager());
+
+  sl.registerSingleton<ChatBloc>(ChatBloc(sl(), sl()));
 
   //order list pagination
   sl.registerSingleton<OrderManager>(OrderManager());

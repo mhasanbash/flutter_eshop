@@ -1,10 +1,9 @@
 import 'package:app/core/resources/data_statet.dart';
 import 'package:app/features/account_list_edit/Data/data_sources/remote/account_api_service.dart';
 import 'package:app/features/account_list_edit/Data/models/account.dart';
-import 'package:app/features/account_list_edit/Data/models/lastupdate.dart';
+import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:app/features/account_list_edit/Domain/repository/account_repo.dart';
-import 'package:app/features/account_list_edit/Domain/usecase/get_account.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/get_reference.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
@@ -98,6 +97,18 @@ class AccountRepositoryImpl implements AccountRepository {
     final acc =  await _accountApiService.getaAccountRequest(phone_number);
 
     return acc;
+  }
+
+  @override
+  Future<List<ChatModel>?> getChats() async {
+    final chats = await _accountApiService.getChatsRequest();
+    return chats;
+  }
+
+  @override
+  Future<List<MessageModel>?> getMessages(int user_id) async {
+    final msgs = await _accountApiService.getMessagesRequest(user_id);
+    return msgs;
   }
 
   

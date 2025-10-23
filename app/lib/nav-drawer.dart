@@ -59,6 +59,12 @@ class MyNavigationDrawer extends StatelessWidget {
               Navigator.pushReplacementNamed(context, '/sales');
             },
           ),
+          ListTile(
+            title: const Text('گفت و گو'),
+            onTap: () {
+              Navigator.pushReplacementNamed(context, '/chats');
+            },
+          ),
         ],
       ),
     );
