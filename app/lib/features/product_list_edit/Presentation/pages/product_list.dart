@@ -122,7 +122,7 @@ class _StackImageState extends State<StackImage> {
               },
               itemBuilder: (context, index) {
                 return Image.network(
-                  "${config.baseUrl}/${widget.images[index].imageurl!}",
+                  "${widget.images[index].imageurl!}",
                   fit: BoxFit.cover,
                   width: widget.screenWidth,
                 );
@@ -876,8 +876,8 @@ class _AddProductDialogState extends State<AddProductDialog> {
   File? imageFile;
 
   static const Map<String, String> statusChoices = {
-    'p': 'انتشار',
-    'd': 'پیش نویس',
+    'p': 'نمایش در سایت',
+    'd': 'عدم نمایش در سایت',
   };
 
 
@@ -976,7 +976,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                       DropdownButtonFormField<String>(
                                         value: status,
                                         decoration: InputDecoration(
-                                          labelText: 'وضعیت انتشار',
+                                          labelText: 'نمایش محصول',
                                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                                         ),
                                         items: statusChoices.entries.map((entry) {
@@ -1329,8 +1329,8 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
   
 
   static const Map<String, String> statusChoices = {
-    'p': 'انتشار',
-    'd': 'پیش نویس',
+    'p': 'نمایش در سایت',
+    'd': 'عدم نمایش در سایت',
   };
 
   @override
@@ -1560,7 +1560,7 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                 DropdownButtonFormField<String>(
                                                   value: widget.row.status ?? 'p',
                                                   decoration: InputDecoration(
-                                                    labelText: 'نوع خرید',
+                                                    labelText: 'نمایش محصول',
                                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
                                                   ),
                                                   items: statusChoices.entries.map((entry) {
@@ -1692,8 +1692,8 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
   
 
   static const Map<String, String> statusChoices = {
-      'p': 'انتشار',
-      'd': 'پیش نویس',
+    'p': 'نمایش در سایت',
+    'd': 'عدم نمایش در سایت',
   };
 
 
@@ -2106,8 +2106,8 @@ class GridBuilderState extends State<GridBuilder> {
 
 
   static const Map<String, String> statusChoices = {
-      'p': 'انتشار',
-      'd': 'پیش نویس',
+    'p': 'نمایش در سایت',
+    'd': 'عدم نمایش در سایت',
   };
 
 

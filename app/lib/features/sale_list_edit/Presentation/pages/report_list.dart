@@ -271,144 +271,141 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                 }),
         ],
       ),
-      body: 
-        Column(
-          children: [
-            
-                Container(
-                  height: 0.065*height,
-                  width: width,
-                  padding: EdgeInsets.all(0.0025*width),
-                  decoration: BoxDecoration(color: Colors.white),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                         SizedBox(
-                          width: 0.2*width,
-                          height: 0.1*height,
-                           child:  TextFormField(
-                                readOnly: true,
-                                decoration: InputDecoration(
-                                  labelText: 'تاریخ سفارش',
-                                  prefixIcon: const Icon(Icons.date_range, color: Colors.blueGrey),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey[50],
-                                ),
-                                controller: TextEditingController(text: _selectedDate),
-                                onTap: () {
-                                  _selectDate(context);
-                                },
-                              ),
-                            
-                         ),
-                        const SizedBox(width: 8),
-                         SizedBox(
-                          width: 0.2*width,
-                          height: 0.1*height,
-                           child: 
-                            DropdownButtonFormField<String>(
-                                value: status??"",
-                                decoration: InputDecoration(
-                                  labelText: 'وضعیت خرید',
-                                  prefixIcon: const Icon(Icons.shopping_cart_checkout, color: Colors.blueGrey),
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  filled: true,
-                                  fillColor: Colors.grey[50],
-                                ),
-                                items: statusChoices.entries.map((entry) {
-                                  return DropdownMenuItem<String>(
-                                    value: entry.key,
-                                    child: Text(entry.value),
-                                  );
-                                }).toList(),
-                                onChanged: (newValue) {
-                                  setState(() {
-                                    status = newValue;
-                                  });
-                                  sl<OrderBloc>().add(GetOrders(
-                                    _selectedDate ?? "",
-                                    enteredPhoneNumKeyword ?? "",
-                                    status ?? "",
-                                    ""
-                                  ));
-                                },
-                              ),
-                            
-                         ),
-                        
-                      ],
-                    ),
-                ),
-                
-                // const SizedBox(width: 8),
+      body: Column(
+        children: [
+          LayoutBuilder(
+  builder: (context, constraints) {
+    double maxWidth = constraints.maxWidth;
 
-                 Container(
-                  width: width,
-                  height: 0.1*height,
-                  decoration: BoxDecoration(color: Colors.white),
-                   child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal:0 , vertical: width*0.01),
-                        child: Row(
-                           mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                               Container(
-                                width: 0.35*width,
-                                 child: TextField(
-                                    maxLines: 1,
-                                    onChanged: (value) {
-                                      enteredPhoneNumKeyword = value;
-                                    },
-                                    decoration: InputDecoration(
-                                      labelText: "شماره مبایل یا نام مشتری",
-                                      prefixIcon: const Icon(Icons.person_search, color: Colors.blueGrey),
-                                      border: OutlineInputBorder(
-                                        borderRadius: BorderRadius.circular(4),
-                                      ),
-                                      filled: true,
-                                      fillColor: Colors.grey[50],
-                                    ),
-                                  ),
-                               ),
-                              const SizedBox(width: 8),
-                              IconButton(
-                                onPressed: () {
-                                  _runFilter();
-                                },
-                                icon: const Icon(Icons.search, color: Colors.blueAccent),
-                                style: ButtonStyle(
-                                  backgroundColor: WidgetStatePropertyAll(Colors.blue.withOpacity(0.1)),
-                                  shape: WidgetStatePropertyAll(
-                                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                  ),
-                                ),
-                              ),
-                              IconButton(
-                                onPressed: () {
-                                  setState(() {
-                                    enteredPhoneNumKeyword="";
-                                  });
-                                  
-                                  _runFilter();
-                                },
-                                icon: const Icon(Icons.refresh, color: Colors.blueGrey),
-                                style: ButtonStyle(
-                                  backgroundColor: WidgetStatePropertyAll(Colors.blueGrey.withOpacity(0.1)),
-                                  shape: WidgetStatePropertyAll(
-                                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
+    bool isMobile = maxWidth < 600;
+    bool isTablet = maxWidth >= 600 && maxWidth < 1000;
+
+    double fieldWidth = isMobile
+        ? maxWidth * 0.95
+        : isTablet
+            ? maxWidth * 0.45
+            : maxWidth * 0.25;
+
+    double fontSize = isMobile ? 12 : isTablet ? 13.5 : 15;
+    double iconSize = isMobile ? 18 : isTablet ? 20 : 22;
+    EdgeInsets contentPadding = isMobile
+        ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+        : const EdgeInsets.symmetric(horizontal: 12, vertical: 10);
+
+    return Padding(
+      padding: const EdgeInsets.all(8.0),
+      child: Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        alignment: WrapAlignment.center,
+        children: [
+          // تاریخ سفارش
+          SizedBox(
+            width: fieldWidth,
+            child: TextFormField(
+              readOnly: true,
+              style: TextStyle(fontSize: fontSize),
+              decoration: InputDecoration(
+                labelText: 'تاریخ سفارش',
+                labelStyle: TextStyle(fontSize: fontSize - 1),
+                prefixIcon: Icon(Icons.date_range, color: Colors.blueGrey, size: iconSize),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                filled: true,
+                fillColor: Colors.grey[50],
+                contentPadding: contentPadding,
+              ),
+              controller: TextEditingController(text: _selectedDate),
+              onTap: () => _selectDate(context),
+            ),
+          ),
+
+          // وضعیت خرید
+          SizedBox(
+            width: fieldWidth,
+            child: DropdownButtonFormField<String>(
+              value: status ?? "",
+              style: TextStyle(fontSize: fontSize),
+              decoration: InputDecoration(
+                labelText: 'وضعیت خرید',
+                labelStyle: TextStyle(fontSize: fontSize - 1),
+                prefixIcon: Icon(Icons.shopping_cart_checkout, color: Colors.blueGrey, size: iconSize),
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                filled: true,
+                fillColor: Colors.grey[50],
+                contentPadding: contentPadding,
+              ),
+              items: statusChoices.entries.map((entry) {
+                return DropdownMenuItem<String>(
+                  value: entry.key,
+                  child: Text(entry.value, style: TextStyle(fontSize: fontSize)),
+                );
+              }).toList(),
+              onChanged: (newValue) {
+                setState(() {
+                  status = newValue;
+                });
+                sl<OrderBloc>().add(GetOrders(
+                  _selectedDate ?? "",
+                  enteredPhoneNumKeyword ?? "",
+                  status ?? "",
+                  "",
+                ));
+              },
+            ),
+          ),
+
+          // جستجو
+          SizedBox(
+            width: fieldWidth,
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(
+                    maxLines: 1,
+                    style: TextStyle(fontSize: fontSize),
+                    onChanged: (value) => enteredPhoneNumKeyword = value,
+                    decoration: InputDecoration(
+                      labelText: "شماره موبایل یا نام مشتری",
+                      labelStyle: TextStyle(fontSize: fontSize - 1),
+                      prefixIcon: Icon(Icons.person_search, color: Colors.blueGrey, size: iconSize),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                      filled: true,
+                      fillColor: Colors.grey[50],
+                      contentPadding: contentPadding,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                IconButton(
+                  onPressed: _runFilter,
+                  icon: Icon(Icons.search, color: Colors.blueAccent, size: iconSize),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(Colors.blue.withOpacity(0.1)),
+                    padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
+                  ),
+                ),
+                IconButton(
+                  onPressed: () {
+                    setState(() => enteredPhoneNumKeyword = "");
+                    _runFilter();
+                  },
+                  icon: Icon(Icons.refresh, color: Colors.blueGrey, size: iconSize),
+                  style: ButtonStyle(
+                    backgroundColor: WidgetStatePropertyAll(Colors.blueGrey.withOpacity(0.1)),
+                    padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  },
+),
+
+
                         
-                      ),
-                 ),
-                  
               
             
             Expanded(
@@ -601,12 +598,8 @@ class _ListBuilderState extends State<ListBuilder> {
       'f': 'قسطی',
       't': 'نقدی',
       'o': 'آنلاین'
+      
   };
-  // static const Map<bool, String> orderTypes = {
-  //     false: 'حضوری',
-  //     true: 'آنلاین',
-  // };
-
 
   
   void _toggle(int index, int id) {
@@ -777,12 +770,12 @@ class _ListBuilderState extends State<ListBuilder> {
                           children: [
                             
                             SizedBox(width: rowWidth*0.15 ,child: Text(row.customer_phone!, style: mtableTextStyle,)),
-                            SizedBox(width: rowWidth*0.1 ,child: Text(statusChoices[row.status]!, style: mtableTextStyle,)),
+                            SizedBox(width: rowWidth*0.1 ,child: Text(statusChoices[row.status]??"نامشخص", style: mtableTextStyle,)),
                             SizedBox(width: rowWidth*0.225 ,child: Text(shamsiCreate, style: mtableTextStyle,)),
                             SizedBox(width: rowWidth*0.125 ,child: Text(row.ordercode!, style: mtableTextStyle,)),
                             // SizedBox(width: rowWidth*0.1 ,child: Text(orderTypes[row.is_online]!, style: ltableTextStyle,)),
-                            SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount} هزار تومن ", style: mtableTextStyle,)),
-                            SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount_paid} هزار تومن ", style: mtableTextStyle,)),
+                            SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount} هزار تومان ", style: mtableTextStyle,)),
+                            SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount_paid} هزار تومان ", style: mtableTextStyle,)),
                           ],
                         ),
                       
@@ -822,6 +815,7 @@ class _OrderDetailState extends State<OrderDetail> {
   late TextEditingController customerController;
   late TextEditingController phonenumberController;
   late TextEditingController descriptionController;
+  late TextEditingController addressController; 
   late TextEditingController createdController;
   late TextEditingController modifiedController;
   late TextEditingController amountController;
@@ -833,7 +827,20 @@ class _OrderDetailState extends State<OrderDetail> {
   static const Map<String, String> statusChoices = {
       'f': 'قسطی',
       't': 'نقدی',
+      'o': 'آنلاین',
+      '': 'انتخاب کنید',
   };
+
+  static const Map<String, String> statusOnline = {
+      'f': "ارسال انجام شده",
+      't': "در حال انتقال",
+      'r': "آماده ارسال",
+      'c': "لغو شده",
+      'n': "در انتظار پرداخت",
+      'p': "ثبت و پردازش سفارش",
+      '': 'انتخاب کنید',
+  };
+
   
 
   @override
@@ -842,6 +849,7 @@ class _OrderDetailState extends State<OrderDetail> {
     customerController = TextEditingController(text:widget.row.customer_name);
     phonenumberController = TextEditingController(text: widget.row.customer_phone);
     descriptionController = TextEditingController(text: widget.row.description);
+    addressController = TextEditingController(text: widget.row.address);
     amountController = TextEditingController(text: widget.row.amount.toString());
     amountRawController = TextEditingController(text: widget.row.amount_raw.toString());
     amountPaidController = TextEditingController(text: widget.row.amount_paid.toString());
@@ -861,6 +869,7 @@ class _OrderDetailState extends State<OrderDetail> {
     customerController.dispose();
     phonenumberController.dispose();
     descriptionController.dispose();
+    addressController.dispose();
     createdController.dispose();
     modifiedController.dispose();
     amountController.dispose();
@@ -1214,7 +1223,7 @@ class _OrderDetailState extends State<OrderDetail> {
                                 ),
                                 readOnly: true,
                               ),
-                            )
+                            ),
                         ]
                       ),
                                   
@@ -1306,8 +1315,102 @@ class _OrderDetailState extends State<OrderDetail> {
                         ],
                       ),
                       
-                      
-                      
+                      (widget.row.status == 'o') ? Row(
+                        children: [
+                          Container(
+                            width: maxWidth * 0.3,
+                            margin: EdgeInsets.symmetric(
+                              horizontal: maxWidth * 0.025,
+                              vertical: maxWidth * 0.01,
+                            ),
+                            child: DropdownButtonFormField<String>(
+                              value: widget.row.online_status,
+                              decoration: InputDecoration(
+                                labelText: 'وضعیت سفارش',
+                                prefixIcon: const Icon(Icons.zoom_in, color: Colors.teal),
+                                filled: true,
+                                fillColor: Colors.grey.shade100,
+                                labelStyle: const TextStyle(fontSize: 14, color: Colors.teal),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: BorderSide(color: Colors.grey.shade400, width: 1),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.teal, width: 2),
+                                ),
+                                errorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.red, width: 1),
+                                ),
+                                focusedErrorBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                  borderSide: const BorderSide(color: Colors.red, width: 2),
+                                ),
+                              ),
+                              items: statusOnline.entries.map((entry) {
+                                return DropdownMenuItem<String>(
+                                  value: entry.key,
+                                  child: Text(entry.value),
+                                );
+                              }).toList(),
+                              onChanged: (newValue) {
+                                setState(() {
+                                  widget.row.online_status = newValue;
+                                });
+                              },
+                              validator: (value) {
+                                if (value == null) return 'وضعیت خرید الزامی است';
+                                return null;
+                              },
+                            ),
+                          ),
+                        ],    
+                      ) : const SizedBox.shrink(),
+                      (widget.row.status == 'o')? Row(
+                          children: [
+                            Container(
+                              width: maxWidth * 0.65,
+                              margin: EdgeInsets.symmetric(
+                                horizontal: maxWidth * 0.025,
+                                vertical: maxWidth * 0.01,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(15),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.grey.withOpacity(0.15),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: TextField(
+                                controller: addressController,
+                                maxLines: 5, // حداکثر ۵ خط
+                                minLines: 3, // حداقل ۳ خط
+                                style: const TextStyle(fontSize: 16, height: 1.5),
+                                decoration: InputDecoration(
+                                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                  labelText:  'آدرس',
+                                  alignLabelWithHint: true, // برای درست قرار گرفتن لیبل در حالت چندخطی
+                                  labelStyle: TextStyle(color: Colors.grey[600]),
+                                  prefixIcon: const Icon(Icons.description_outlined, color: Colors.blueAccent),
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                    borderSide: BorderSide(color: Colors.grey.withOpacity(0.3), width: 1.0),
+                                  ),
+                                  focusedBorder: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(15),
+                                    borderSide: const BorderSide(color: Colors.blueAccent, width: 1.5),
+                                  ),
+                                ),
+                              ),
+                            )
+                    
+                          ]
+                        ) : const SizedBox.shrink() ,
                       Row(
                           children: [
                             Container(
@@ -1334,7 +1437,7 @@ class _OrderDetailState extends State<OrderDetail> {
                                 style: const TextStyle(fontSize: 16, height: 1.5),
                                 decoration: InputDecoration(
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                  labelText: 'توضیحات سفارش',
+                                  labelText: (widget.row.status == 'o')? 'کد پیگیری پستی' :  'توضیحات سفارش',
                                   alignLabelWithHint: true, // برای درست قرار گرفتن لیبل در حالت چندخطی
                                   labelStyle: TextStyle(color: Colors.grey[600]),
                                   prefixIcon: const Icon(Icons.description_outlined, color: Colors.blueAccent),
@@ -1351,10 +1454,10 @@ class _OrderDetailState extends State<OrderDetail> {
                             )
                     
                           ]
-                        ),
-                      
+                        ),                  
                     ],
-                                  ),),
+                    
+                    ),),
                   ),
                 )
       ),
@@ -1424,6 +1527,8 @@ class _OrderDetailState extends State<OrderDetail> {
                 widget.row.modified_at = DateFormat('yyyy-MM-ddTHH:mm:ssZ').format(fullDateTime);
                 widget.row.amount_paid = double.parse(amountPaidController.text);
                 widget.row.description = descriptionController.text;
+                widget.row.address = addressController.text;
+                
                 
                 BlocProvider.of<OrderDetailBloc>(context).add(UpdateOrderDeatil(widget.row));
               }

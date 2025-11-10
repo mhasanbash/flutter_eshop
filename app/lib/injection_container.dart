@@ -60,7 +60,7 @@ final sl = GetIt.instance;
 
 // const String baseURL= "http://192.168.100.10:8000";
 // const String ip= "192.168.100.10";
-const String ip= "192.168.100.10:81";
+const String ip= "api.pgmode.ir";
 // const String ip= "127.0.0.1";
 //const String baseURL= "http://10.207.62.58:8000";
 // const String baseURL= "http://127.0.0.1:8000";
@@ -69,12 +69,12 @@ const String password= "";
 
 
 class ConfigService {
-  String _baseUrl = "http://${ip}";
+  String _baseUrl = "https://${ip}";
 
   String get baseUrl => _baseUrl;
 
   void setBaseUrl(String ip) {
-    _baseUrl = "http://$ip";
+    _baseUrl = "https://$ip";
   }
 }
 

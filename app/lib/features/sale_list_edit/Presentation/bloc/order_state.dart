@@ -46,7 +46,7 @@ class ItemDone extends OrderState {
     return ItemDone(
       item ?? this.item,
       index ?? this.index,
-      message ?? this.message
+      message ?? "اضافه شد"
     );
   }
 }

@@ -203,6 +203,7 @@ class _ChatMessagesState extends State<ChatMessages> {
   late WebSocketChannel channel;
   final TextEditingController _controller = TextEditingController();
   final List<MessageEntitiy> _messages = [];
+  List<MessageEntitiy> allMessages = [];
 
   @override
   void initState(){
@@ -211,7 +212,7 @@ class _ChatMessagesState extends State<ChatMessages> {
     
 
     channel = WebSocketChannel.connect(
-      Uri.parse('ws://192.168.100.10:81/ws/chat/?token=${widget.token}&user_id=${widget.userId}'),
+      Uri.parse('wss://api.pgmode.ir/ws/chat/?token=${widget.token}&user_id=${widget.userId}'),
     );
 
     // گوش دادن به پیام‌های جدید از سرور
@@ -226,7 +227,7 @@ class _ChatMessagesState extends State<ChatMessages> {
         timestamp: data['timestamp']
       );
       setState(() {
-        _messages.insert(0, newmsg);
+        allMessages.insert(0, newmsg);
       });
     });
 
@@ -288,24 +289,32 @@ class _ChatMessagesState extends State<ChatMessages> {
         children: [
           // لیست پیام‌ها
           Expanded(
-            child: BlocBuilder<ChatBloc, ChatState>(
-              builder: (context, state) {
-                List<MessageEntitiy> allMessages = [];
-
+            child: BlocConsumer<ChatBloc, ChatState>(
+              listenWhen: (previous, current) => current is MessagesDone,
+              listener: (context, state) {
                 if (state is MessagesDone && state.msgs != null) {
-                  allMessages = [..._messages, ...state.msgs!.reversed];
-                } else {
-                  allMessages = _messages;
+                  setState(() {
+                    allMessages = [..._messages, ...state.msgs!.reversed];
+                  });
+                }
+              },
+              builder: (context, state) {
+                if (state is MessagesLoading) {
+                  return const Center(child: CircularProgressIndicator());
                 }
 
-                if (allMessages.isEmpty) {
-                  return const Center(
-                    child: Text(
-                      '💬 هنوز پیامی وجود ندارد.',
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                  );
-                }
+                // 2️⃣ اگه پیام‌ها لود شدن
+                else if (state is MessagesDone && state.msgs != null) {
+                  // allMessages.addAll(_messages);
+                  if (allMessages.isEmpty) {
+                    // 3️⃣ اگه هیچ پیامی وجود نداشت
+                    return const Center(
+                      child: Text(
+                        '💬 هنوز پیامی وجود ندارد.',
+                        style: TextStyle(fontSize: 16, color: Colors.grey),
+                      ),
+                    );
+                  }}
 
                 return ListView.builder(
                   reverse: true,

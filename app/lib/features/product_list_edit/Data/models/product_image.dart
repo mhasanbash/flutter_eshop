@@ -1,11 +1,8 @@
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
-import 'package:floor/floor.dart';
 
 
-@Entity(tableName: 'productimage', primaryKeys: ['id'])
 class ProductImageModel extends ProductImageEntity {
   ProductImageModel({
-    @PrimaryKey(autoGenerate: true)
     int ? id,
     String ? imageurl,
     int? productid,

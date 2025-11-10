@@ -134,88 +134,273 @@ class _Home extends State<Home> {
     );
   }
 
-  void _addRow() {
-    barcodecontroller = TextEditingController(text: scannedText);
+  // void _addRow() {
+  //   barcodecontroller = TextEditingController(text: scannedText);
       
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: Container(
-            color: Colors.blue.shade50, 
-            child: const Text(
-              'افزودن محصول جدید',
-              style: TextStyle(color: Colors.black), 
-            ),
-          ),
+  //   showDialog(
+  //     context: context,
+  //     builder: (BuildContext context) {
+  //       return AlertDialog(
+  //         title: Container(
+  //           color: Colors.blue.shade50, 
+  //           child: const Text(
+  //             'افزودن محصول جدید',
+  //             style: TextStyle(color: Colors.black), 
+  //           ),
+  //         ),
 
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: barcodecontroller,
-                decoration: const InputDecoration(hintText: "شماره بارکد محصول"),
-                onChanged: (value) {
-                  scannedText = value;
-                },
-              ),
+  //         content: Column(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             TextField(
+  //               controller: barcodecontroller,
+  //               decoration: const InputDecoration(hintText: "شماره بارکد محصول"),
+  //               onChanged: (value) {
+  //                 scannedText = value;
+  //               },
+  //             ),
               
                
-                RotatedBox(
-                  quarterTurns: 3,
-                  child: Container(
-                        margin: EdgeInsets.only(top: 20),
-                        height: 300,
-                        width: 300,
-                        decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
-                        child: MobileScanner(
-                          controller: scannerController,
-                          onDetect: (capture) {
-                            final List<Barcode> barcodes = capture.barcodes;
-                            for (final barcode in barcodes) {
-                              setState(() {
-                                scannedText = barcode.rawValue ?? 'بارکد نامشخص';
-                                barcodecontroller!.text = scannedText;
-                                playDingSound();
-                                sl<OrderBloc>().add(GetItem(scannedText));
-                                Navigator.of(context).pop();
-                              });
-                              break;
-                            }
-                          },
-                        )
-                      ),
-                )
+  //               RotatedBox(
+  //                 quarterTurns: 3,
+  //                 child: Container(
+  //                       margin: EdgeInsets.only(top: 20),
+  //                       height: 300,
+  //                       width: 300,
+  //                       decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
+  //                       child: MobileScanner(
+  //                         controller: scannerController,
+  //                         onDetect: (capture) {
+  //                           final List<Barcode> barcodes = capture.barcodes;
+  //                           for (final barcode in barcodes) {
+  //                             setState(() {
+  //                               scannedText = barcode.rawValue ?? 'بارکد نامشخص';
+  //                               barcodecontroller!.text = scannedText;
+  //                               playDingSound();
+  //                               sl<OrderBloc>().add(GetItem(scannedText));
+  //                               Navigator.of(context).pop();
+  //                             });
+  //                             break;
+  //                           }
+  //                         },
+  //                       )
+  //                     ),
+  //               )
     
+  //           ],
+  //         ),
+  //         actions: [
+  //           TextButton(
+  //             child: const Text('لغو'),
+  //             onPressed: () {
+  //               scannedText = "";
+  //               barcodecontroller!.text = "";
+  //               //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+  //               Navigator.of(context).pop();
+  //             },
+  //           ),
+  //           TextButton(
+  //             child: const Text('افزودن'),
+  //             onPressed: () {
+  //               print(scannedText);
+  //               sl<OrderBloc>().add(GetItem(scannedText));
+  //               scannedText = "";
+  //               barcodecontroller!.text = "";
+  //               playDingSound();
+  //               //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+  //               Navigator.of(context).pop();
+  //             },
+  //           ),
+  //         ],
+  //       );
+  //     },
+  //   );
+  // }
+
+
+  void _addRow(BuildContext context,) {
+    barcodecontroller = TextEditingController(text: scannedText);
+
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (BuildContext context) {
+        return Dialog(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          backgroundColor: Colors.transparent,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 15, sigmaY: 15),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.8),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.white.withOpacity(0.5)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 15,
+                      offset: const Offset(0, 6),
+                    )
+                  ],
+                ),
+                padding: const EdgeInsets.all(20),
+                child: SingleChildScrollView(
+  child: Padding(
+    padding: const EdgeInsets.all(16.0),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 🧾 Title
+        const Row(
+          children: [
+            Icon(Icons.qr_code_scanner_rounded,
+                color: Colors.blueAccent, size: 28),
+            SizedBox(width: 10),
+            Text(
+              'افزودن محصول جدید',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: Colors.black87,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+
+        // 🧩 Barcode Input
+        TextField(
+          controller: barcodecontroller,
+          decoration: InputDecoration(
+            hintText: "شماره بارکد محصول",
+            prefixIcon: const Icon(Icons.qr_code_2_rounded,
+                color: Colors.blueAccent),
+            filled: true,
+            fillColor: Colors.white,
+            contentPadding:
+                const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide:
+                  BorderSide(color: Colors.blueAccent.withOpacity(0.3)),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide:
+                  const BorderSide(color: Colors.blueAccent, width: 1.5),
+            ),
+          ),
+          onChanged: (value) {
+            scannedText = value;
+          },
+        ),
+
+        const SizedBox(height: 20),
+
+        // 📷 Scanner Box
+        AnimatedContainer(
+          duration: const Duration(milliseconds: 300),
+          height: 260,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+                color: Colors.blueAccent.withOpacity(0.4), width: 2),
+            gradient: LinearGradient(
+              colors: [
+                Colors.white.withOpacity(0.6),
+                Colors.blue.shade50.withOpacity(0.4),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              RotatedBox(
+                quarterTurns: 3,
+                child: MobileScanner(
+                  controller: scannerController,
+                  onDetect: (capture) {
+                    final List<Barcode> barcodes = capture.barcodes;
+                    for (final barcode in barcodes) {
+                      scannedText = barcode.rawValue ?? '';
+                      barcodecontroller!.text = scannedText;
+                      playDingSound();
+                      Navigator.of(context).pop();
+                      break;
+                    }
+                  },
+                ),
+              ),
+              Positioned(
+                top: 10,
+                right: 10,
+                child: Icon(Icons.camera_alt_rounded,
+                    color: Colors.blueAccent.withOpacity(0.7)),
+              ),
             ],
           ),
-          actions: [
-            TextButton(
-              child: const Text('لغو'),
+        ),
+
+        const SizedBox(height: 24),
+
+        // 🔘 Buttons Row
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            TextButton.icon(
+              icon: const Icon(Icons.close_rounded, color: Colors.redAccent),
+              label: const Text('لغو',
+                  style: TextStyle(color: Colors.redAccent)),
               onPressed: () {
+                barcodecontroller!.clear();
                 scannedText = "";
-                barcodecontroller!.text = "";
-                //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
                 Navigator.of(context).pop();
               },
             ),
-            TextButton(
-              child: const Text('افزودن'),
+            ElevatedButton.icon(
+              icon: const Icon(Icons.check_circle_outline, size: 20),
+              label: const Text('افزودن'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blueAccent,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
               onPressed: () {
                 print(scannedText);
                 sl<OrderBloc>().add(GetItem(scannedText));
                 scannedText = "";
                 barcodecontroller!.text = "";
                 playDingSound();
-                //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
                 Navigator.of(context).pop();
               },
             ),
           ],
+        ),
+      ],
+    ),
+  ),
+)
+
+              ),
+            ),
+          ),
         );
       },
     );
   }
+
 
   void _deleteRow(int index) {
     sl<OrderBloc>().add(DeleteItem(index));
@@ -225,6 +410,10 @@ class _Home extends State<Home> {
   Widget build(BuildContext context) {
       double screenWidth = MediaQuery.of(context).size.width;
       double screenHeight = MediaQuery.of(context).size.height;
+      double sum = 0;
+      double takhfif = 0;
+      double cost = 0;
+      final bool isTablet = screenWidth > 700;
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         
@@ -248,13 +437,25 @@ class _Home extends State<Home> {
             print("bloc listener ... ");
           }
           if (state is ErrorState) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text(state.message),
-                backgroundColor: Colors.redAccent,
-                duration: const Duration(seconds: 2),
-              ),
-            );
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  backgroundColor: Colors.yellowAccent,
+                  duration: const Duration(seconds: 2),
+                  content: Text(
+                    state.message,
+                    style: const TextStyle(
+                      color: Colors.black,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            });
           }
         },
         child:BlocBuilder<OrderBloc, OrderState>(
@@ -268,6 +469,7 @@ class _Home extends State<Home> {
             
             else//(state is ItemDone)
             {
+              
               print("bloc builder product done... ");
               if (state.item != null){
                 
@@ -275,15 +477,13 @@ class _Home extends State<Home> {
                   print("clear items ... ");
                   items.clear();
                 }
-                else if (items.contains(state.item)){
-                  print("duplicate items ... ");
-                }
                 else{
                   for(int i = 0; i < items.length; i++){
                     if(items[i].inventoryItem == state.item!.inventoryItem){
                       print("items[i].id : ${items[i].inventoryItem} / state.item!.id : ${state.item!.inventoryItem} ");
                       if(items[i].count! < items[i].max_count!){
                         items[i].count = items[i].count! + 1;
+                        
                       }
                       flag = true;
                       break;
@@ -291,312 +491,388 @@ class _Home extends State<Home> {
                   }
                   if(flag == false){
                     items.add(state.item!);
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.greenAccent,
+                          duration: const Duration(seconds: 1),
+                          content: const Text(
+                            "محصول اضافه شد.",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    });
                   }
-                  print("add items ... ");
+                  else{
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.yellowAccent,
+                          duration: const Duration(seconds: 1),
+                          content: const Text(
+                            "⚠️ محصول خواسته‌شده موجود نیست",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    });
+                  }
+                  
                   flag = false;
                   
                 }
               }
               else if(state.index != null){
                 if(items.elementAtOrNull(state.index!) != null){
-                  print("remove items ... ");
+                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.redAccent,
+                          duration: const Duration(seconds: 2),
+                          content: const Text(
+                            "محصول از لیست حذف شد",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    });
                   items.removeAt(state.index!);
                 }
 
               }
               
               return 
-                Column(
-                  children: [
-                    Row(
-              children: [
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Container(
-                    margin: EdgeInsets.only(
-                      top: screenHeight * 0.05,
-                      right: screenWidth * 0.05,
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withOpacity(0.6),
+                        Colors.white.withOpacity(0.3),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                     ),
-                    width: screenWidth * 0.7,
-                    height: screenHeight * 0.65,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      border: Border.all(color: Colors.blueGrey, width: 3),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [BoxShadow(blurRadius: 5, color: Colors.grey.shade300)],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(10),
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final rowHeight = constraints.maxHeight * 0.06;
-                          final rowWidth  = constraints.maxWidth  * 0.06;
-
-                           
-                          return Table(
-                            border: TableBorder.symmetric(
-                              inside: BorderSide(color: Colors.blueGrey.shade100, width: 1),
-                            ),
-                            columnWidths: const {
-                              0: FlexColumnWidth(0.1),
-                              1: FlexColumnWidth(1.5),
-                              2: FlexColumnWidth(0.5),
-                              3: FlexColumnWidth(),
-                              4: FlexColumnWidth(0.5),
-                              5: FlexColumnWidth(0.4),
-                            },
-                            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-                            children: [
-                              // Header row
-                              TableRow(
-                                decoration: BoxDecoration(color: Colors.grey.shade200),
-                                children: ['#', 'نام محصول', 'قیمت واحد', 'تعداد', 'تخفیف', 'حذف']
-                                    .map((text) => Container(
-                                          height: rowHeight,
-                                          alignment: Alignment.center,
-                                          decoration: BoxDecoration(
-                                            border: Border.all(color: Colors.blueGrey.shade100),
-                                          ),
-                                          child: Text(
-                                            text,
-                                            style: const TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w600,
-                                            ),
-                                          ),
-                                        ))
-                                    .toList(),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: Colors.white.withOpacity(0.3), width: 1.2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 20,
+                        offset: const Offset(0, 8),
+                      )
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16,16,16,0),
+                        child: Column(
+                          children: [
+                            // 🔸 Header Row
+                            Container(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.3),
+                                borderRadius: BorderRadius.circular(12),
                               ),
-                              // Data rows
-                              ...items.asMap().entries.map((entry) {
-                                final idx  = entry.key;
-                                final item = entry.value;
-                                
-                                return TableRow(
-                                  children: [
-                                    // Index
-                                    Container(
-                                      height: rowHeight,
-                                      alignment: Alignment.center,
-                                      child: Text('${idx + 1}',
-                                              style: const TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w600,
-                                            ),),
+                              child: const Row(
+                                children: [
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'نام کالا',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold, fontSize: 13),
                                     ),
-                                    // Name
-                                    Container(
-                                      height: rowHeight,
-                                      alignment: Alignment.center,
-                                      child: Text(item.name ?? '-',
-                                              style: const TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w600,
-                                            ),),
+                                  ),
+                                  Expanded(
+                                    flex: 2,
+                                    child: Text(
+                                      'سایز / رنگ',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold, fontSize: 13),
                                     ),
-                                    
-                                    // Price
-                                    Container(
-                                      height: rowHeight,
-                                      alignment: Alignment.center,
-                                      child: Text('${item.selling_price}',
-                                              style: const TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w600,
-                                            ),),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      'قیمت',
+                                      style: TextStyle(
+                                          fontWeight: FontWeight.bold, fontSize: 13),
                                     ),
-                                    // Count (editable)
-                                    Container(
-                                      height: rowHeight,
-                                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                                      child: Center(
-                                        child: StatefulBuilder(
-                                          builder: (ctx, setState) {
-                                            return Row(
-                                              mainAxisSize: MainAxisSize.min,
+                                  ),
+                                  SizedBox(width: 70, child: Center(child: Text('تعداد'))),
+                                  Expanded(
+                                    child: Center(
+                                      child: Text(
+                                        'تخفیف',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold, fontSize: 13),
+                                      ),
+                                    ),
+                                  ),
+                                  SizedBox(width: 40, child: Center(child: Text('حذف'))),
+                                ],
+                              ),
+                            ),
+
+                            const SizedBox(height: 10),
+
+                            // 🔸 List of Items
+                            Expanded(
+                              child: items.isEmpty
+                                  ? const Center(
+                                      child: Text(
+                                        'هنوز محصولی اضافه نشده است',
+                                        style: TextStyle(
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    )
+                                  : Scrollbar(
+                                      thumbVisibility: true,
+                                      radius: const Radius.circular(10),
+                                      child: ListView.separated(
+                                        itemCount: items.length,
+                                        separatorBuilder: (_, __) =>
+                                            const SizedBox(height: 8),
+                                        itemBuilder: (context, index) {
+                                          final item = items[index];
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withOpacity(0.4),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(
+                                                  color: Colors.white.withOpacity(0.4)),
+                                            ),
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 10, vertical: 8),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.spaceBetween,
+                                              crossAxisAlignment: CrossAxisAlignment.center,
                                               children: [
-                                                // دکمه منفی
-                                                IconButton(
-                                                  icon: const Icon(Icons.remove, size: 18),
-                                                  padding: EdgeInsets.zero,
-                                                  constraints: const BoxConstraints(),
-                                                  onPressed: () {
-                                                    if (item.count! > 0) {
-                                                      setState(() {
-                                                        item.count = item.count! - 1;
-                                                      });
-                                                      sl<OrderBloc>().add(ChangeItem("change count"));
-                                                    }
-                                                  },
-                                                ),
-                                                // مقدار وسط
-                                                Container(
-                                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                                  decoration: BoxDecoration(
-                                                    border: Border.all(color: Colors.grey),
-                                                    borderRadius: BorderRadius.circular(4),
-                                                  ),
+                                                Expanded(
+                                                  flex: 2,
                                                   child: Text(
-                                                    '${item.count}',
+                                                    item.name ?? '-',
+                                                    overflow: TextOverflow.ellipsis,
                                                     style: const TextStyle(
-                                                      fontSize: 10,
+                                                      fontSize: 13,
                                                       fontWeight: FontWeight.w600,
                                                     ),
                                                   ),
                                                 ),
-                                                // دکمه مثبت
+                                                Expanded(
+                                                  flex: 2,
+                                                  child: Text(
+                                                    item.type ?? '-',
+                                                    overflow: TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 13,
+                                                      fontWeight: FontWeight.w600,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Expanded(
+                                                  child: Text(
+                                                    '${item.selling_price} تومان',
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      color: Colors.blueGrey,
+                                                    ),
+                                                  ),
+                                                ),
+                                                Row(
+                                                  mainAxisSize: MainAxisSize.min,
+                                                  children: [
+                                                    IconButton(
+                                                      icon: const Icon(Icons.remove,
+                                                          size: 18),
+                                                      onPressed: () {
+                                                        if (item.count! > 0) {
+                                                          item.count = item.count! - 1;
+                                                          sl<OrderBloc>().add(ChangeItem(
+                                                              "change count"));
+                                                        }
+                                                      },
+                                                    ),
+                                                    Text(
+                                                      '${item.count}',
+                                                      style: const TextStyle(
+                                                        fontSize: 13,
+                                                        fontWeight: FontWeight.w700,
+                                                      ),
+                                                    ),
+                                                    IconButton(
+                                                      icon: const Icon(Icons.add, size: 18),
+                                                      onPressed: () {
+                                                        if (item.count! <
+                                                            (item.max_count ??
+                                                                double.infinity)) {
+                                                          item.count = item.count! + 1;
+                                                          sl<OrderBloc>().add(ChangeItem(
+                                                              "change count"));
+                                                        } else {
+                                                          WidgetsBinding.instance.addPostFrameCallback((_) {
+                                                            ScaffoldMessenger.of(context).showSnackBar(
+                                                              SnackBar(
+                                                                backgroundColor: Colors.yellowAccent,
+                                                                duration: const Duration(seconds: 2),
+                                                                content: const Text(
+                                                                  "⚠️موجودی کم تر تعداد درخواستی است ",
+                                                                  style: TextStyle(
+                                                                    color: Colors.black,
+                                                                    fontWeight: FontWeight.bold,
+                                                                  ),
+                                                                ),
+                                                                behavior: SnackBarBehavior.floating,
+                                                                shape: RoundedRectangleBorder(
+                                                                  borderRadius: BorderRadius.circular(10),
+                                                                ),
+                                                              ),
+                                                            );
+                                                          });
+                                                        }
+                                                      },
+                                                    ),
+                                                  ],
+                                                ),
+                                                Expanded(
+                                                  child: Center(
+                                                    child: Text(
+                                                      '%${item.discount ?? 0}',
+                                                      style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color: Colors.green,
+                                                        fontWeight: FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
                                                 IconButton(
-                                                  icon: const Icon(Icons.add, size: 18),
-                                                  padding: EdgeInsets.zero,
-                                                  constraints: const BoxConstraints(),
-                                                  onPressed: () {
-                                                    if (item.count! < (item.max_count ?? double.infinity)) {
-                                                      setState(() {
-                                                        item.count = item.count! + 1;
-                                                      });
-                                                      sl<OrderBloc>().add(ChangeItem("change count"));
-                                                    } else {
-                                                      ScaffoldMessenger.of(context).showSnackBar(
-                                                        const SnackBar(content: Text('تعداد بیش از حد است')),
-                                                      );
-                                                    }
-                                                  },
+                                                  icon: const Icon(Icons.delete_outline),
+                                                  color: Colors.red.shade300,
+                                                  tooltip: 'حذف',
+                                                  onPressed: () => _deleteRow(index),
                                                 ),
                                               ],
-                                            );
-                                          },
-                                        ),
+                                            ),
+                                          );
+                                        },
                                       ),
                                     ),
+                            ),
 
-                                    // Discount
-                                    Container(
-                                      height: rowHeight,
-                                      alignment: Alignment.center,
-                                      child: Text('${item.discount}%', style: const TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                                ),),
+                            const SizedBox(height: 12),
+
+                            // 🔸 Footer Buttons
+                            SafeArea(
+                              top: false,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(vertical: 12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: const BorderRadius.vertical(
+                                      top: Radius.circular(16)),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.05),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, -2),
                                     ),
-                                    // Delete button
-                                    Container(
-                                      height: rowHeight,
-                                      width: rowWidth,
-                                      alignment: Alignment.center,
-                                      child: IconButton(
-                                        iconSize: 15,
-                                        icon: const Icon(Icons.delete_outline),
-                                        color: Colors.red.shade300,
-                                        tooltip: 'حذف',
-                                        onPressed: () => _deleteRow(idx),
+                                  ],
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                  children: [
+                                    ElevatedButton.icon(
+                                      icon: const Icon(Icons.add),
+                                      label: const Text('افزودن'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.blueAccent,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 12),
+                                      ),
+                                      onPressed: () => _addRow(context),
+                                    ),
+                                    ElevatedButton(
+                                      onPressed: () => {
+                                        sum, takhfif, cost = 0,
+                                        for (int i = 0; i < items.length; i++)
+                                        { 
+                                          sum += items[i].selling_price! * items[i].count!,
+                                          takhfif += (items[i].selling_price! * items[i].discount!/100) * items[i].count!,
+                                          cost += items[i].raw_price! * items[i].count!,
+                                        },
+                                        _showDetailsDialog(takhfif, cost, sum)
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.green.shade600,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 24, vertical: 12),
+                                      ),
+                                      child: const Text('پرداخت'),
+                                    ),
+                                    OutlinedButton(
+                                      onPressed: () => sl<OrderBloc>()
+                                          .add(const ChangeItem("clear items")),
+                                      style: OutlinedButton.styleFrom(
+                                        side: BorderSide(
+                                            color: Colors.red.shade300, width: 1.5),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 20, vertical: 12),
+                                      ),
+                                      child: const Text(
+                                        'فاکتور جدید',
+                                        style: TextStyle(color: Colors.redAccent),
                                       ),
                                     ),
                                   ],
-                                );
-                              }).toList(),
-                            ],
-                          );
-                        },
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-
-                TotalPerRow(screenWidth : screenWidth, screenHeight : screenHeight, items : items)
-              ],
-                  ),
-                  Builder(
-                    builder: (context) {
-                      double sum = 0, takhfif = 0, cost = 0;
-                        for (int i = 0; i < items.length; i++){
-                          sum += items[i].selling_price! * items[i].count!; 
-                          takhfif += (items[i].selling_price! * items[i].discount!/100) * items[i].count!;
-                          cost += items[i].raw_price! * items[i].count!;
-                        }
-                      return Row(
-                        mainAxisAlignment: MainAxisAlignment.start,
-                        children: [
-                           Container(
-                            margin: EdgeInsets.fromLTRB(0, screenWidth*0.005, screenWidth*0.6, 0),
-                             child: Align(
-                              alignment: Alignment.topLeft,
-                              child: SizedBox(
-                                width: screenWidth * 0.15,
-                                height: screenHeight * 0.15,
-                                child: LayoutBuilder(
-                                  builder: (context, constraints) {
-                                    final btnHeight = constraints.maxHeight * 0.25;
-                                    final btnWidth  = screenWidth * 0.2;
-                                    Widget glassButton({required Widget child, required VoidCallback onTap}) {
-                                      return ClipRRect(
-                                        borderRadius: BorderRadius.circular(12),
-                                        child: BackdropFilter(
-                                          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                                          child: Container(
-                                            width: btnWidth,
-                                            height: btnHeight,
-                                            margin: const EdgeInsets.symmetric(vertical: 4),
-                                            decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(0.2),
-                                              borderRadius: BorderRadius.circular(12),
-                                              border: Border.all(color: Colors.white.withOpacity(0.4), width: 1),
-                                              boxShadow: [
-                                                BoxShadow(
-                                                  color: Colors.black.withOpacity(0.1),
-                                                  blurRadius: 8,
-                                                  offset: Offset(0, 4),
-                                                ),
-                                              ],
-                                            ),
-                                            child: Material(
-                                              color: Colors.transparent,
-                                              child: InkWell(
-                                                onTap: onTap,
-                                                splashColor: Colors.white.withOpacity(0.2),
-                                                child: Center(child: child),
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      );
-                                    }
-                             
-                                    return Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        glassButton(
-                                          onTap: _addRow,
-                                          child: const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(Icons.add, color: Colors.white),
-                                              SizedBox(width: 6),
-                                              Text('افزودن', style: TextStyle(color: Color.fromARGB(255, 0, 0, 0), fontSize: 12)),
-                                            ],
-                                          ),
-                                        ),
-                                        glassButton(
-                                          onTap: () => _showDetailsDialog(takhfif, cost, sum),
-                                          child: const Text('پرداخت', style: TextStyle(color: Color.fromARGB(255, 0, 0, 0), fontSize: 12)),
-                                        ),
-                                        glassButton(
-                                          onTap: () => sl<OrderBloc>().add(const ChangeItem("clear items")),
-                                          child: const Text('فاکتور جدید', style: TextStyle(color: Color.fromARGB(255, 0, 0, 0), fontSize: 12)),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ),
-                              ),
-                             ),
-                           ),
-
-                          FinalAmount(screenWidth : screenWidth, screenHeight : screenHeight, sum: sum, takhfif: takhfif,),
-                        ],
-                      );
-                    }
-                  ),
-                  ],
                 );
              }}
             )

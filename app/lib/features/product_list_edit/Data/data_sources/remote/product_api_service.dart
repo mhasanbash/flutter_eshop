@@ -230,6 +230,7 @@ class ProductApiService {
 
   Future<void> addProductImageRequest(ProductImageModel img) async {
     // await addTokenToRequest();
+    print("img.imageurl : ${img.imageurl}");
     try {
       FormData formData = FormData.fromMap({
         'product': img.productid,
@@ -298,7 +299,7 @@ class ProductApiService {
         "product": item.product,
         "color": item.color,
         "size": item.size,
-        "eshop_quantity": item.eshop_quantity,
+        // "eshop_quantity": item.eshop_quantity,
         "shop_quantity": item.shop_quantity,
         "barcode": item.barcode,
         "price" : item.price, 
@@ -331,7 +332,7 @@ class ProductApiService {
       FormData formData = FormData.fromMap({
         "color": item.color,
         "size": item.size,
-        "eshop_quantity": item.eshop_quantity,
+        // "eshop_quantity": item.eshop_quantity,
         "shop_quantity": item.shop_quantity,
         "price" : item.price, 
         "raw_price" : item.raw_price,

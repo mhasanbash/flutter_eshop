@@ -9,7 +9,7 @@ class OrderItemEntity {
   int ? max_count;
   String ? name;
   int ? product;
-
+  String? type;
   OrderItemEntity({
     this.id,
     this.order,
@@ -20,7 +20,8 @@ class OrderItemEntity {
     this.count,
     this.max_count,
     this.name,
-    this.product
+    this.product, 
+    this.type
   });
 
 

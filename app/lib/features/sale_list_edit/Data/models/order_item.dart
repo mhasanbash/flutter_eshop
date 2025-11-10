@@ -12,17 +12,18 @@ class OrderItemModel extends OrderItemEntity{
   int ? count,
   int ? max_count,
   String ? name,
+  String ? type,
   }) : super(
         id: id, 
         order: order, 
         inventoryItem: inventoryItem, 
         selling_price: selling_price, 
-        
         raw_price: raw_price, 
         discount: discount,
         count: count,
         max_count: max_count,
-        name: name
+        name: name,
+        type: type,
       );
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
@@ -48,7 +49,8 @@ class OrderItemModel extends OrderItemEntity{
       discount: entity.discount,
       count: entity.count,
       max_count: entity.max_count,
-      name: entity.name
+      name: entity.name,
+      type: entity.type
     );
   }
 }

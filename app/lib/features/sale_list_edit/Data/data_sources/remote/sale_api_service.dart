@@ -119,7 +119,8 @@ class OrderApiService {
             max_count: inv_item.shop_quantity,
             discount: inv_item.discount,
             inventoryItem: inv_item.id,
-            name: "${product.name} / ${inv_item.color} / ${inv_item.size}" ,
+            name: "${product.name}" ,
+            type: "${inv_item.color} / ${inv_item.size}",
             raw_price: inv_item.raw_price,
             selling_price: inv_item.price,
             count: 1);
@@ -213,7 +214,7 @@ class OrderApiService {
       'discount' : orderItem.discount , 
       'order': orderItem.order, 
       'count': orderItem.count,
-      'name': orderItem.name, 
+      'name': "${orderItem.name} / ${orderItem.type}", 
       'inventoryItem': orderItem.inventoryItem, 
       'selling_price' : orderItem.selling_price, 
       });
@@ -251,6 +252,7 @@ class OrderApiService {
         data: {
         'amount_paid': order.amount_paid, 
         'status':order.status, 
+        'online_status':order.online_status,
         'modified_at' : order.modified_at, 
         'description':order.description, 
         'is_online':order.is_online});

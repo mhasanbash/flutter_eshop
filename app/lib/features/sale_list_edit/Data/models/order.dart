@@ -14,9 +14,11 @@ class OrderModel extends OrderEntity{
   String ? modified_at,
   String ? description,
   String ? status,
+  String ? online_status,
   String ? ordercode,
   String ? customer_name,
-  bool? is_online
+  bool? is_online,
+  String ? address
   }) : super(
         id: id, 
         user: user, 
@@ -29,10 +31,11 @@ class OrderModel extends OrderEntity{
         modified_at: modified_at, 
         description: description, 
         status: status, 
+        online_status : online_status,
         ordercode: ordercode, 
         is_online: is_online,
-        customer_name: customer_name
-        
+        customer_name: customer_name,
+        address : address
       );
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
@@ -47,9 +50,11 @@ class OrderModel extends OrderEntity{
       amount_raw: double.tryParse(json['amount_raw']?.toString() ?? '0.0') ?? 0.0,
       description: json['description'] ?? '',
       status: json['status'],
+      online_status: json['online_status'],
       is_online: json['is_online'],
       ordercode: json['ordercode'],
-      customer_phone: json['customer_phone'] 
+      customer_phone: json['customer_phone'],
+      address: json['address'] 
     );
   }
 
@@ -65,9 +70,11 @@ class OrderModel extends OrderEntity{
       amount_raw: entity.amount_raw,
       description: entity.description, 
       status: entity.status, 
+      online_status: entity.online_status,
       is_online: entity.is_online, 
       ordercode: entity.ordercode,
       customer_phone: entity.customer_phone, 
+      address: entity.address,
     );
   }
 }
