@@ -99,7 +99,7 @@ class ProductApiService {
         .post('/auth/jwt/refresh/', data: {'refresh': refreshToken});
 
     if (response.statusCode == 200) {
-      print('new access token ${response.data.toString()}');
+      // print('new access token ${response.data.toString()}');
       var data = jsonDecode(response.data);
       await saveAccessToken(data['access'].toString());
       return true;
@@ -130,18 +130,18 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data["results"];
-        print('data : $response.data');
+        // print('data : $response.data');
 
         sl<ProductManager>().nextPageUrl = response.data["next"];
         sl<ProductManager>().count = response.data["count"];
 
-        print("data success fully get it from /store/products/");
+        // print("data success fully get it from /store/products/");
         return (data.map((json) => ProductModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load product');
       }
     } catch (e) {
-      print('Error fetching product: $e');
+      // print('Error fetching product: $e');
       rethrow;
     }
   }
@@ -150,7 +150,7 @@ class ProductApiService {
     // await addTokenToRequest();
 
     try {
-      print(product.status);
+      // print(product.status);
       FormData formData = FormData.fromMap({
         'subject': product.name,
         'description': product.description,
@@ -168,12 +168,12 @@ class ProductApiService {
       );
 
       if (response.statusCode == 200) {
-        print(response.data.toString());
+        // print(response.data.toString());
       } else {
-        print("Failed to update server at /store/products/update/${product.slug}");
+        // print("Failed to update server at /store/products/update/${product.slug}");
       }
     } catch (e) {
-      print('Error updating product: $e');
+      // print('Error updating product: $e');
     }
   }
 
@@ -181,7 +181,7 @@ class ProductApiService {
     // await addTokenToRequest();
 
     try {
-      print(product.status);
+      // print(product.status);
       FormData formData = FormData.fromMap({
         'subject': product.name,
         'description': product.description,
@@ -200,7 +200,7 @@ class ProductApiService {
       );
 
       if (response.statusCode == 200) {
-        print(response.data.toString());
+        // print(response.data.toString());
       } else {
         print("Failed to add product to server at /store/products/create");
       }
@@ -217,7 +217,7 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        print("data success fully get it from /store/products/images/");
+        // print("data success fully get it from /store/products/images/");
         return (data.map((json) => ProductImageModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load product');
@@ -230,7 +230,7 @@ class ProductApiService {
 
   Future<void> addProductImageRequest(ProductImageModel img) async {
     // await addTokenToRequest();
-    print("img.imageurl : ${img.imageurl}");
+    // print("img.imageurl : ${img.imageurl}");
     try {
       FormData formData = FormData.fromMap({
         'product': img.productid,
@@ -246,7 +246,7 @@ class ProductApiService {
       );
 
       if (response.statusCode == 201) {
-        print(response.data.toString());
+        // print(response.data.toString());
       } else {
         print("Failed to update server at /store/products/images/upload");
       }
@@ -261,7 +261,7 @@ class ProductApiService {
       final response = await api.post('/store/products/images/delete', data: {'image_id': id});
 
       if (response.statusCode == 201) {
-      print(response.data.toString());
+      // print(response.data.toString());
       } else {
         print("faild to update server in /store/products/images/delete");
       }
@@ -279,7 +279,7 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        print("data success fully get it from /store/category/");
+        // print("data success fully get it from /store/category/");
         return (data.map((json) => ProductCategoryModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load categories');
@@ -294,7 +294,7 @@ class ProductApiService {
     // await addTokenToRequest();
 
     try {
-      print(item.barcode);
+      // print(item.barcode);
       FormData formData = FormData.fromMap({
         "product": item.product,
         "color": item.color,
@@ -314,7 +314,7 @@ class ProductApiService {
       );
 
       if (response.statusCode == 200) {
-        print(response.data.toString());
+        // print(response.data.toString());
       } else {
         print("Failed to add inventory item to server at /store/inventoryitem/create");
       }
@@ -327,7 +327,7 @@ class ProductApiService {
     // await addTokenToRequest();
 
     try {
-      print(item.barcode);
+      // print(item.barcode);
       
       FormData formData = FormData.fromMap({
         "color": item.color,
@@ -348,7 +348,7 @@ class ProductApiService {
       
 
       if (response.statusCode == 200) { 
-        print(response.data.toString());
+        // print(response.data.toString());
       } else {
         print("Failed to add inventory item to server at /store/inventoryitem/update");
       }
@@ -363,7 +363,7 @@ class ProductApiService {
       final response = await api.post('/store/inventoryitem/delete', data: {'entry_id': id});
 
       if (response.statusCode == 201) {
-      print(response.data.toString());
+      // print(response.data.toString());
       } else {
         print("faild to update server in /store/inventoryitem/delete/${id}");
       }
@@ -379,7 +379,7 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final data = response.data;
-        print("data success fully get it from /store/products/detail/$name");
+        // print("data success fully get it from /store/products/detail/$name");
         return (ProductModel.fromJson(data));
       } else {
         throw Exception('Failed to load product');
@@ -397,7 +397,7 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        print("data success fully get it from /store/inventoryitem/...");
+        // print("data success fully get it from /store/inventoryitem/...");
         return (data.map((json) => InventoryItemModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load inventory product');
@@ -414,7 +414,7 @@ class ProductApiService {
       final response = await api.post('/store/products/delete', data: {'ids': ids});
 
       if (response.statusCode == 201) {
-      print(response.data.toString());
+      // print(response.data.toString());
       } else {
         print("faild to update server in /store/product/delete/");
       }

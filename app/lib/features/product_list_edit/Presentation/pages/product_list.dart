@@ -7,6 +7,7 @@ import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/bloc/product_bloc.dart';
+import 'package:app/features/product_list_edit/Presentation/bloc/bloc_product_detail/product_detail_bloc.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/image_entity_product_bloc/image_entity_product_bloc.dart';
 import 'package:app/injection_container.dart';
 import 'package:flutter/foundation.dart';
@@ -68,7 +69,25 @@ class _StackImageState extends State<StackImage> {
         return File(pickedFile.path);
       }
     } catch (e) {
-      print(e);
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: Colors.yellowAccent,
+            duration: const Duration(seconds: 1),
+            content: const Text(
+              "⚠️ عکس خواسته‌شده انتخاب نشد",
+              style: TextStyle(
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+          ),
+        );
+      });
     }
     return null;
   }
@@ -136,7 +155,7 @@ class _StackImageState extends State<StackImage> {
                   IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
                     onPressed: () async {
-                      print("in product list ${widget.images[_currentIndex].productid}");
+                      // print("in product list ${widget.images[_currentIndex].productid}");
                       sl<ImageEntityProductBloc>().add(DeleteImageProducts(widget.images[_currentIndex]));
                       // final newImages = await sl<GetProductImageUseCase>().call(params: widget.id);
                       // setState(() {
@@ -274,7 +293,7 @@ class _CategorySelectorState extends State<CategorySelector> {
                 child: ListTile(
                   title: IconButton(icon : Text(cat.name!), 
                   onPressed: () => {
-                    print("selected category in buildcategoryList : ${cat.name!}"),
+                    // print("selected category in buildcategoryList : ${cat.name!}"),
                     
                     categoryController.text = cat.name!,
                     widget.setcategoryname(cat.id!),
@@ -359,11 +378,29 @@ class _SingleImageState extends State<SingleImage> {
     final pickedFile = await picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       _image = File(pickedFile.path);
-      print(pickedFile.path);
+      // print(pickedFile.path);
     }
   } 
   catch(e) {
-    print((e));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: Colors.yellowAccent,
+          duration: const Duration(seconds: 1),
+          content: const Text(
+            "⚠️ عکی خواسته‌شده انتخاب نشد",
+            style: TextStyle(
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10),
+          ),
+        ),
+      );
+    });
   }
   return _image;
   }
@@ -625,7 +662,7 @@ class _InventoryEntryState extends State<InventoryEntry> {
                                   _sizeControllersBySize[val]!.text = val;
 
 
-                                  print("mapSize : ${mapSize}");
+                                  // print("mapSize : ${mapSize}");
 
                                   list_entry = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
                                   widget.entries_change(list_entry);
@@ -1035,7 +1072,7 @@ class _AddProductDialogState extends State<AddProductDialog> {
               //   _selected.add(false);
               // });
 
-              print(image);
+              // print(image);
               setState(() {
                 Navigator.of(context).pop();
               });
@@ -1178,7 +1215,25 @@ class _QrCodeShowState extends State<QrCodeShow> {
           
         } catch (e) 
         { 
-          print('Error saving image: $e'); 
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: Colors.redAccent,
+                duration: const Duration(seconds: 1),
+                content: const Text(
+                  "⚠️  عکس ذخیره نشد",
+                  style: TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                behavior: SnackBarBehavior.floating,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
+              ),
+            );
+          });
         } 
         } else if (Platform.isWindows) 
         { 
@@ -1186,15 +1241,15 @@ class _QrCodeShowState extends State<QrCodeShow> {
           final directory = await getApplicationDocumentsDirectory();
           final filePath = "${directory.path}/barcode_${DateTime.now().millisecondsSinceEpoch}.png";
           final file = File(filePath); await file.writeAsBytes(pngBytes);
-          print("Saved to Windows path: $filePath");
+          // print("Saved to Windows path: $filePath");
         } else { 
-          print("This platform is not supported yet.");
+          // print("This platform is not supported yet.");
           } 
         } else { 
           await Share.shareXFiles([XFile(file.path)], text: 'بارکد من');
           } 
         } catch (e) { 
-          print("ERROR: $e");
+          // print("ERROR: $e");
            ScaffoldMessenger.of(context).showSnackBar( SnackBar(content: Text("خطا: $e")), ); 
            } 
     }
@@ -1222,7 +1277,7 @@ class _QrCodeShowState extends State<QrCodeShow> {
               setState(() {
                 
                 selectedEntry = val;
-                print("selectedEntry!.barcode : ${selectedEntry!.barcode}");
+                // print("selectedEntry!.barcode : ${selectedEntry!.barcode}");
               });
             },
           ),
@@ -1306,9 +1361,10 @@ class _QrCodeShowState extends State<QrCodeShow> {
 
 
 class ChangeProductDialog extends StatefulWidget {
-  final ProductEntity row;
-  final List<ProductCategoryEntity> categories;
-  ChangeProductDialog({ super.key,  required this.row , required this.categories});
+  final ProductEntity? row;
+  final List<ProductCategoryEntity>? categories;
+  final String ? error;
+  ChangeProductDialog({ super.key, this.row, this.categories, this.error});
 
   @override
   _ChangeProductDialogState createState() => _ChangeProductDialogState();
@@ -1336,13 +1392,15 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
   @override
   void initState() {
     super.initState();
-    titleController = TextEditingController(text: widget.row.name);
-    descriptionController = TextEditingController(text: widget.row.description);
+    if (widget.row != null){
+      titleController = TextEditingController(text: widget.row!.name!);
+      descriptionController = TextEditingController(text: widget.row!.description);
 
-    imageEntityBloc = sl<ImageEntityProductBloc>();
+      imageEntityBloc = sl<ImageEntityProductBloc>();
 
-    imageEntityBloc.add(GetImageProduct(widget.row.id!));
-    imageEntityBloc.add(GetInventoryItemProduct(widget.row.id!));
+      imageEntityBloc.add(GetImageProduct(widget.row!.id!));
+      imageEntityBloc.add(GetInventoryItemProduct(widget.row!.id!));
+    }
   }
 
   Future<void> shareImagesAndText(List<ProductImageEntity> images, String caption) async {
@@ -1390,8 +1448,8 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
       detail_of_product += "موجودی کل : ${total_amount}";
     }
    
-
-    return AlertDialog(
+    
+    return (widget.error != null ||  widget.row == null) ?  const Text("دریافت محصول با خطا روبه رو شد!") : AlertDialog(
       backgroundColor: Colors.blue[50],
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
                 title: const Text(
@@ -1447,7 +1505,7 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                   screenHeight: screenHeight,
                                                   screenWidth: screenWidth / 2.5,
                                                   images: productimages,
-                                                  id: widget.row.id!,
+                                                  id: widget.row!.id!,
                                                   onImagesUpdated: (newImages) {
                                                     setState(() => productimages = newImages);
                                                   },
@@ -1459,8 +1517,8 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                     const SizedBox(width: 10),
                                                     ClipRRect(
                                                       borderRadius: BorderRadius.circular(8),
-                                                      child: widget.row.image!.isNotEmpty
-                                                          ? Image.network("${config.baseUrl}/${widget.row.image}", width: 80, height: 80)
+                                                      child: widget.row!.image!.isNotEmpty
+                                                          ? Image.network("${config.baseUrl}/${widget.row!.image}", width: 80, height: 80)
                                                           : Image.asset("assets/imageholder.jpg", width: 80, height: 80),
                                                     ),
                                                     
@@ -1471,7 +1529,7 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                           icon:  Icon(Icons.share, size: 30,),
                                                           onPressed: () {
                                                             if (productimages.isNotEmpty) {
-                                                              shareImagesAndText(productimages, "نام محصول : ${widget.row.name} / توضیحات : ${widget.row.description} \n موجودی ها : \n ${detail_of_product} ");
+                                                              shareImagesAndText(productimages, "نام محصول : ${widget.row!.name} / توضیحات : ${widget.row!.description} \n موجودی ها : \n ${detail_of_product} ");
                                                             }
                                                           },
                                                         ),
@@ -1551,14 +1609,14 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                 _buildTextField(titleController, 'نام محصول'),
                                                 const SizedBox(height: 12),
                                                 CategorySelector(
-                                                  current_category: widget.row.category,
-                                                  categories: widget.categories,
-                                                  all_parents: widget.row.all_parents!.join(' > '),
+                                                  current_category: widget.row!.category,
+                                                  categories: widget.categories!,
+                                                  all_parents: widget.row!.all_parents!.join(' > '),
                                                   setcategoryname: (cat) => selected_category = cat,
                                                 ),
                                                 const SizedBox(height: 16),
                                                 DropdownButtonFormField<String>(
-                                                  value: widget.row.status ?? 'p',
+                                                  value: widget.row!.status ?? 'p',
                                                   decoration: InputDecoration(
                                                     labelText: 'نمایش محصول',
                                                     border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
@@ -1569,7 +1627,7 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                       child: Text(entry.value),
                                                     );
                                                   }).toList(),
-                                                  onChanged: (newValue) => widget.row.status = newValue!,
+                                                  onChanged: (newValue) => widget.row!.status = newValue!,
                                                 ),
                                                 const SizedBox(height: 16),
                                                 _buildTextField(descriptionController, 'توضیحات', TextInputType.multiline),
@@ -1618,18 +1676,17 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                         name: titleController.text,
                         description: descriptionController.text,
                         image: image?.path,
-                        published: widget.row.published,
-                        status: widget.row.status,
-                        slug: widget.row.slug,
-                        category: selected_category ?? widget.row.category,
+                        published: widget.row!.published,
+                        status: widget.row!.status,
+                        slug: widget.row!.slug,
+                        category: selected_category ?? widget.row!.category,
                       );
-                      sl<ProductBloc>().add(UpdateProduts(newproduct, entries!, deleted_entry));
-                      Navigator.of(context).pop();
+                      sl<ProductDetailBloc>().add(UpdateProduct(newproduct, entries!, deleted_entry));
+                      // Navigator.of(context).pop();
                     },
                   ),
                 ],
               );
-    
   }
 }
 
@@ -1738,7 +1795,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
   // This function is called whenever the text field changes
   void _runFilter(String enteredKeyword) {
     if (enteredKeyword == "" || enteredKeyword.isEmpty) {
-      print("enteredKeyword $enteredKeyword");
+      // print("enteredKeyword $enteredKeyword");
       sl<ProductManager>().subject = "";
         currentPage = 1;
  
@@ -1746,7 +1803,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
       sl<ProductBloc>().add(GetProducts("", ""));
       // if the search field is empty or only contains white-space, we'll display all users
     } else {
-      print("enteredKeyword in secend if $enteredKeyword");
+      // print("enteredKeyword in secend if $enteredKeyword");
       sl<ProductManager>().subject = enteredKeyword;
       sl<ProductBloc>().add(GetProducts(enteredKeyword,""));
   
@@ -1789,7 +1846,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                 icon: const Icon(Icons.close),
                 onPressed: () {
                   setState(() {
-                    print("clear aLL of element");
+                    // print("clear aLL of element");
                     _selectedproductid.clear();
                     isSelectionMode = false;
                   });
@@ -1809,7 +1866,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
           if (isSelectionMode)
             IconButton(icon: Icon(Icons.delete, size: iconsize,), color: Colors.red,
              onPressed: () async { 
-              print("productid : ${_selectedproductid}");
+              // print("productid : ${_selectedproductid}");
               bool confirmed = await showConfirmationDialog(context);
                 if (confirmed){
                   sl<ProductBloc>().add(DeleteProducts(_selectedproductid));
@@ -1840,10 +1897,10 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                       for (int i = 0; i < listLength; i++) {
                         _selectedproductid.add(rows[i].id!);
                       }
-                      print("productid : ${_selectedproductid}");
+                      // print("productid : ${_selectedproductid}");
                     }
                     else{
-                      print("clear aLL of element");
+                      // print("clear aLL of element");
                       _selectedproductid.clear();
                     }
                   });
@@ -1943,7 +2000,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
           child: BlocListener<ProductBloc, ProductState>(
             listener: (context, state) {
               if (state is ProductsDone) {
-                print("bloc listener ... ");
+                // print("bloc listener ... ");
                 setState(() {
                     totalPages = ((sl<ProductManager>().count??1) / 50).ceil();
 
@@ -1953,13 +2010,13 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
             },
             child:BlocBuilder<ProductBloc, ProductState>(
               builder : (_, state){
-                print("the state is rebuilding widget! ");
+                // print("the state is rebuilding widget! ");
                 if (state is ProductsLoading){
-                  print("bloc builder account loading... ");
+                  // print("bloc builder account loading... ");
                   return const Center(child: CircularProgressIndicator());
                 }
                 else if (state is ProductsDone){
-                  print("bloc builder product done... ");
+                  // print("bloc builder product done... ");
           
           
                   // images = state.images!;
@@ -2141,7 +2198,7 @@ class GridBuilderState extends State<GridBuilder> {
       _toggle(index, id);
     }
     else{
-      _showDetailsDialog(context, widget.rows[index]);
+      _showDetailsDialog(context, widget.rows[index].name!);
     }
   }
 
@@ -2156,12 +2213,86 @@ class GridBuilderState extends State<GridBuilder> {
 
 
 
-  Future<void> _showDetailsDialog(BuildContext context, ProductEntity row) async {
+  Future<void> _showDetailsDialog(BuildContext context, String name) async {
     showDialog(
       
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => ChangeProductDialog(row: row, categories: widget.categories),
+      builder: (BuildContext context) {
+        return BlocProvider<ProductDetailBloc>.value(
+          value: sl<ProductDetailBloc>()..add(GetProduct(name)),
+          child:Container(
+            decoration: const BoxDecoration(
+              color: Colors.white,
+            ),
+            
+            child: 
+            BlocListener<ProductDetailBloc, ProductDetailState>(
+              listener: (context, state) {
+                if (state is ErrorProuctDetailState) {
+                  
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(state.message),
+                      backgroundColor: Colors.redAccent,
+                      duration: const Duration(seconds: 2),
+                    ),
+                  );
+                  Navigator.of(context).pop(); 
+                }
+              },
+              child:BlocBuilder<ProductDetailBloc, ProductDetailState>(
+                builder : (_, state){
+                  if (state is ProductDetailLoading){
+                    // print("bloc builder order loading... ");
+                    return const Center(
+                      child: Column(
+                        children: [
+                          Center(child: CircularProgressIndicator()),
+                          Text(
+                              "در حال دریافت محصول ...",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  }
+                  else if (state is ProductDetailDone) {
+                    ProductEntity row = state.product;
+                    WidgetsBinding.instance.addPostFrameCallback((_) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          backgroundColor: Colors.greenAccent,
+                          duration: const Duration(seconds: 1),
+                          content: const Text(
+                            "محصول دریافت شد",
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          behavior: SnackBarBehavior.floating,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      );
+                    });
+                    return ChangeProductDialog(row: row, categories: widget.categories);
+                  }
+                  else {
+                    // print("state is orderDetail error...");
+                    return ChangeProductDialog(row: null, categories: null, error: state.message);
+                  }
+                }
+              )
+            ) 
+          )
+        );
+      }
       
     );
   }

@@ -60,15 +60,15 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
     try{
 
       final order = await _getOrderDetailUseCase(params: event.ordercode);
-      print("orders : $order");
+      // print("orders : $order");
 
       final acc = await _getaAccountUseCase(params: order.customer_phone);
-      print("acc : $acc");
+      // print("acc : $acc");
 
       order.customer_name = acc!.name;
 
       final items = await _getItemsByOrderIdUseCase(params: order.id);
-      print("items : $items");
+      // print("items : $items");
       
       await Future<void>.delayed(const Duration(microseconds: 1000));
       
@@ -76,7 +76,7 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
           OrderDetailDone(order, items)
       );
     }catch(e){
-      print("error while recive order");
+      // print("error while recive order");
       emit(ErrorDetailState('دریافت سفارش با خطا مواجه شد'));
     }
     
@@ -90,7 +90,7 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
 
     try{
       var acc = await _gataAccountUseCase(params: event.order!.customer_phone);
-      print(acc);
+      // print(acc);
 
       if (acc == null){
         DateTime fullDateTime = DateTime.now();
@@ -108,7 +108,7 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
       event.order!.user = acc!.id;
       var order = await _addOrderUseCase(params: event.order);
       order = OrderModel.fromJson(order);
-      print("order : ${order} / order id : ${order} / ordercode : ${order}");
+      // print("order : ${order} / order id : ${order} / ordercode : ${order}");
       
 
       
@@ -132,7 +132,7 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
   Future<void> onUpdateOrder(UpdateOrderDeatil event, Emitter<OrderDetailState> emit) async {
 
     
-    print("onUpdateOrder");
+    // print("onUpdateOrder");
     final currentState = state as OrderDetailDone;
 
     emit(
@@ -140,9 +140,9 @@ class OrderDetailBloc extends Bloc<OrderDetailEvent, OrderDetailState> {
     );
     try{
       var order = await _updateOrderUseCase(params: event.order);
-      print("update is done in order detail done");
+      // print("update is done in order detail done");
       order = OrderModel.fromJson(order);
-      print("order : ${order} / order id : ${order} / ordercode : ${order}");
+      // print("order : ${order} / order id : ${order} / ordercode : ${order}");
       
 
       await Future<void>.delayed(const Duration(microseconds: 50));

@@ -33,6 +33,7 @@ import 'package:app/features/product_list_edit/Domain/usecase/delete_product_ima
 import 'package:app/features/product_list_edit/Domain/usecase/update_inventory_item.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/update_product.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/bloc/product_bloc.dart';
+import 'package:app/features/product_list_edit/Presentation/bloc/bloc_product_detail/product_detail_bloc.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/image_entity_product_bloc/image_entity_product_bloc.dart';
 import 'package:app/features/sale_list_edit/Data/models/order.dart';
 import 'package:app/features/sale_list_edit/Data/repository/order_repo_impl.dart';
@@ -162,8 +163,10 @@ Future<void> initializeDependencies() async {
 
   //bloc
   sl.registerSingleton<ProductBloc>(
-    ProductBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl()),
+    ProductBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), ),
   );
+
+  sl.registerSingleton<ProductDetailBloc>(ProductDetailBloc(sl(),sl(),sl(), sl(), sl()));
 
   sl.registerSingleton<ImageEntityProductBloc>(ImageEntityProductBloc(sl(),sl(),sl(),sl()));
 

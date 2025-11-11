@@ -274,135 +274,134 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
       body: Column(
         children: [
           LayoutBuilder(
-  builder: (context, constraints) {
-    double maxWidth = constraints.maxWidth;
+            builder: (context, constraints) {
+              double maxWidth = constraints.maxWidth;
 
-    bool isMobile = maxWidth < 600;
-    bool isTablet = maxWidth >= 600 && maxWidth < 1000;
+              bool isMobile = maxWidth < 600;
+              bool isTablet = maxWidth >= 600 && maxWidth < 1000;
 
-    double fieldWidth = isMobile
-        ? maxWidth * 0.95
-        : isTablet
-            ? maxWidth * 0.45
-            : maxWidth * 0.25;
+              double fieldWidth = isMobile
+                  ? maxWidth * 0.95
+                  : isTablet
+                      ? maxWidth * 0.45
+                      : maxWidth * 0.25;
 
-    double fontSize = isMobile ? 12 : isTablet ? 13.5 : 15;
-    double iconSize = isMobile ? 18 : isTablet ? 20 : 22;
-    EdgeInsets contentPadding = isMobile
-        ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
-        : const EdgeInsets.symmetric(horizontal: 12, vertical: 10);
+              double fontSize = isMobile ? 12 : isTablet ? 13.5 : 15;
+              double iconSize = isMobile ? 18 : isTablet ? 20 : 22;
+              EdgeInsets contentPadding = isMobile
+                  ? const EdgeInsets.symmetric(horizontal: 10, vertical: 6)
+                  : const EdgeInsets.symmetric(horizontal: 12, vertical: 10);
 
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: Wrap(
-        spacing: 10,
-        runSpacing: 10,
-        alignment: WrapAlignment.center,
-        children: [
-          // تاریخ سفارش
-          SizedBox(
-            width: fieldWidth,
-            child: TextFormField(
-              readOnly: true,
-              style: TextStyle(fontSize: fontSize),
-              decoration: InputDecoration(
-                labelText: 'تاریخ سفارش',
-                labelStyle: TextStyle(fontSize: fontSize - 1),
-                prefixIcon: Icon(Icons.date_range, color: Colors.blueGrey, size: iconSize),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                filled: true,
-                fillColor: Colors.grey[50],
-                contentPadding: contentPadding,
-              ),
-              controller: TextEditingController(text: _selectedDate),
-              onTap: () => _selectDate(context),
-            ),
-          ),
-
-          // وضعیت خرید
-          SizedBox(
-            width: fieldWidth,
-            child: DropdownButtonFormField<String>(
-              value: status ?? "",
-              style: TextStyle(fontSize: fontSize),
-              decoration: InputDecoration(
-                labelText: 'وضعیت خرید',
-                labelStyle: TextStyle(fontSize: fontSize - 1),
-                prefixIcon: Icon(Icons.shopping_cart_checkout, color: Colors.blueGrey, size: iconSize),
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                filled: true,
-                fillColor: Colors.grey[50],
-                contentPadding: contentPadding,
-              ),
-              items: statusChoices.entries.map((entry) {
-                return DropdownMenuItem<String>(
-                  value: entry.key,
-                  child: Text(entry.value, style: TextStyle(fontSize: fontSize)),
-                );
-              }).toList(),
-              onChanged: (newValue) {
-                setState(() {
-                  status = newValue;
-                });
-                sl<OrderBloc>().add(GetOrders(
-                  _selectedDate ?? "",
-                  enteredPhoneNumKeyword ?? "",
-                  status ?? "",
-                  "",
-                ));
-              },
-            ),
-          ),
-
-          // جستجو
-          SizedBox(
-            width: fieldWidth,
-            child: Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    maxLines: 1,
-                    style: TextStyle(fontSize: fontSize),
-                    onChanged: (value) => enteredPhoneNumKeyword = value,
-                    decoration: InputDecoration(
-                      labelText: "شماره موبایل یا نام مشتری",
-                      labelStyle: TextStyle(fontSize: fontSize - 1),
-                      prefixIcon: Icon(Icons.person_search, color: Colors.blueGrey, size: iconSize),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
-                      filled: true,
-                      fillColor: Colors.grey[50],
-                      contentPadding: contentPadding,
+              return Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  alignment: WrapAlignment.center,
+                  children: [
+                    // تاریخ سفارش
+                    SizedBox(
+                      width: fieldWidth,
+                      child: TextFormField(
+                        readOnly: true,
+                        style: TextStyle(fontSize: fontSize),
+                        decoration: InputDecoration(
+                          labelText: 'تاریخ سفارش',
+                          labelStyle: TextStyle(fontSize: fontSize - 1),
+                          prefixIcon: Icon(Icons.date_range, color: Colors.blueGrey, size: iconSize),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                          contentPadding: contentPadding,
+                        ),
+                        controller: TextEditingController(text: _selectedDate),
+                        onTap: () => _selectDate(context),
+                      ),
                     ),
-                  ),
+
+                    // وضعیت خرید
+                    SizedBox(
+                      width: fieldWidth,
+                      child: DropdownButtonFormField<String>(
+                        value: status ?? "",
+                        style: TextStyle(fontSize: fontSize),
+                        decoration: InputDecoration(
+                          labelText: 'وضعیت خرید',
+                          labelStyle: TextStyle(fontSize: fontSize - 1),
+                          prefixIcon: Icon(Icons.shopping_cart_checkout, color: Colors.blueGrey, size: iconSize),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                          filled: true,
+                          fillColor: Colors.grey[50],
+                          contentPadding: contentPadding,
+                        ),
+                        items: statusChoices.entries.map((entry) {
+                          return DropdownMenuItem<String>(
+                            value: entry.key,
+                            child: Text(entry.value, style: TextStyle(fontSize: fontSize)),
+                          );
+                        }).toList(),
+                        onChanged: (newValue) {
+                          setState(() {
+                            status = newValue;
+                          });
+                          sl<OrderBloc>().add(GetOrders(
+                            _selectedDate ?? "",
+                            enteredPhoneNumKeyword ?? "",
+                            status ?? "",
+                            "",
+                          ));
+                        },
+                      ),
+                    ),
+
+                    SizedBox(
+                      width: fieldWidth,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: TextField(
+                              maxLines: 1,
+                              style: TextStyle(fontSize: fontSize),
+                              onChanged: (value) => enteredPhoneNumKeyword = value,
+                              decoration: InputDecoration(
+                                labelText: "شماره موبایل یا نام مشتری",
+                                labelStyle: TextStyle(fontSize: fontSize - 1),
+                                prefixIcon: Icon(Icons.person_search, color: Colors.blueGrey, size: iconSize),
+                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
+                                filled: true,
+                                fillColor: Colors.grey[50],
+                                contentPadding: contentPadding,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          IconButton(
+                            onPressed: _runFilter,
+                            icon: Icon(Icons.search, color: Colors.blueAccent, size: iconSize),
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStatePropertyAll(Colors.blue.withOpacity(0.1)),
+                              padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: () {
+                              setState(() => enteredPhoneNumKeyword = "");
+                              _runFilter();
+                            },
+                            icon: Icon(Icons.refresh, color: Colors.blueGrey, size: iconSize),
+                            style: ButtonStyle(
+                              backgroundColor: WidgetStatePropertyAll(Colors.blueGrey.withOpacity(0.1)),
+                              padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 6),
-                IconButton(
-                  onPressed: _runFilter,
-                  icon: Icon(Icons.search, color: Colors.blueAccent, size: iconSize),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(Colors.blue.withOpacity(0.1)),
-                    padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
-                  ),
-                ),
-                IconButton(
-                  onPressed: () {
-                    setState(() => enteredPhoneNumKeyword = "");
-                    _runFilter();
-                  },
-                  icon: Icon(Icons.refresh, color: Colors.blueGrey, size: iconSize),
-                  style: ButtonStyle(
-                    backgroundColor: WidgetStatePropertyAll(Colors.blueGrey.withOpacity(0.1)),
-                    padding: WidgetStatePropertyAll(EdgeInsets.all(isMobile ? 6 : 8)),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
-        ],
-      ),
-    );
-  },
-),
 
 
                         
