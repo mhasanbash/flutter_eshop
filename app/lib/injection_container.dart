@@ -163,12 +163,12 @@ Future<void> initializeDependencies() async {
 
   //bloc
   sl.registerSingleton<ProductBloc>(
-    ProductBloc(sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), sl(), ),
+    ProductBloc(sl(), sl(), sl(), sl()),
   );
 
   sl.registerSingleton<ProductDetailBloc>(ProductDetailBloc(sl(),sl(),sl(), sl(), sl()));
 
-  sl.registerSingleton<ImageEntityProductBloc>(ImageEntityProductBloc(sl(),sl(),sl(),sl()));
+  sl.registerSingleton<ImageEntityProductBloc>(ImageEntityProductBloc(sl(),sl(),sl(),sl(), sl(), sl(), sl()));
 
   sl.registerSingleton<AccountBloc>(
     AccountBloc(sl(), sl(), sl(), sl())

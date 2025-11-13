@@ -106,6 +106,7 @@ class _ProductListState extends State<ProductList> {
     double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: const Color.fromARGB(255, 216, 237, 255),
       appBar: AppBar(
         title: Text('فروشگاه خلیج فارس'),
@@ -236,6 +237,7 @@ class _ChatPageState extends State<ChatPage> {
     double screenHeight = MediaQuery.of(context).size.height;
 
     return Scaffold(
+      
       backgroundColor: const Color.fromARGB(255, 216, 237, 255),
       appBar: AppBar(
         title: Text('فروشگاه خلیج فارس'),

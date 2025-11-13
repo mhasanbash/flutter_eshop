@@ -1,24 +1,14 @@
-import 'package:app/features/product_list_edit/Data/models/product.dart';
 import 'package:app/features/product_list_edit/Domain/entities/inventory_item.dart';
-import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/add_inventory_item.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/delete_inventory_item.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/delete_product.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/delete_product_image.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/get_a_product.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/get_inventory_item.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/get_product.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/get_categories.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/get_product_image.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/add_product.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/add_image_product.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/update_inventory_item.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/update_product.dart';
-import 'package:app/injection_container.dart';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 
 part 'image_entity_product_event.dart';
 part 'image_entity_product_state.dart';
@@ -28,16 +18,23 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
   final AddProductImageUseCase _saveProductImageUseCase;
   final DeleteProductImageUseCase _deleteProductImageUseCase;
   final GetProductItemInvetoryUseCase _getProductItemInvetoryUseCase;
+  final UpdateInventoryItemUseCase _updateInventoryItemUseCase;
+  final AddInventoryItemUseCase _addInventoryItemUseCase;
+  final DeleteInventoryItemUseCase _deleteInventoryItemUseCase;
   ImageEntityProductBloc(
     this._getProductImageUseCase,
     this._saveProductImageUseCase,
     this._deleteProductImageUseCase,
     this._getProductItemInvetoryUseCase,
+    this._updateInventoryItemUseCase,
+    this._addInventoryItemUseCase, 
+    this._deleteInventoryItemUseCase, 
     ) : super(const ImageProductsLoading()){
       on <GetImageProduct> (ongetProductImage);
       on <SaveImageProducts> (onsaveImage);
       on <DeleteImageProducts> (ondeleteImage);
       on <GetInventoryItemProduct> (ongetProductInventoryItem);
+      on <UpdateInventoryItemProducts> (onupdateInventoryItem);
     }
 
   
@@ -97,6 +94,41 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
     } else {
       emit(ImageProductsDone(updatedImages, list_items));
     }
+  }
+
+
+  Future<void> onupdateInventoryItem(UpdateInventoryItemProducts event, Emitter<ImageProductsState> emit) async {
+    
+    final prevState = state as ImageProductsDone;
+    
+    emit(const ImageProductsLoading());
+
+    for (int id in event.deleted_entry ?? []) {
+      await _deleteInventoryItemUseCase(params: id);
+    }
+
+    for (int i =0; i< event.new_items!.length; i++){
+
+      final itmIndex = event.old_items!.indexWhere(
+        (old) => old.id == event.new_items![i].id,
+      );
+      print("itemindex : ${itmIndex}");
+      print("event.new_items.id : ${event.new_items!}");
+      print("event.old_items.id : ${event.old_items!}");
+      
+      if (itmIndex == -1) {
+        event.new_items![i].product = event.id;
+        await _addInventoryItemUseCase(params: event.new_items![i]);
+      }
+      else{
+        await _updateInventoryItemUseCase(params: event.new_items![i]);
+      }
+      
+    }
+    
+    final list_items = await _getProductItemInvetoryUseCase(params: event.id);
+
+    emit(prevState.copyWith(entries: list_items));
   }
 
 

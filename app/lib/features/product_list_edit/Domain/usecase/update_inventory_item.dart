@@ -10,7 +10,7 @@ class UpdateInventoryItemUseCase implements UseCase<void, InventoryItemEntity> {
 
   @override
   Future<void> call({InventoryItemEntity ? params}) async {
-    print("usecase add Inventory Item to repository... ");
+    print("usecase update Inventory Item to repository... ");
     await _productRepository.updateItemInventory(params!);
   }
 

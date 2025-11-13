@@ -58,22 +58,22 @@ class ProductDetailBloc extends Bloc<ProductDetailEvent, ProductDetailState> {
     await _updateProductUseCase(params: updateproduct.product);
     ProductEntity product = await _getAProductUseCase(params: updateproduct.product!.name);
     
-    for (int id in updateproduct.deleted_entry ?? []) {
-      await _deleteInventoryItemUseCase(params: id);
-    }
+    // for (int id in updateproduct.deleted_entry ?? []) {
+    //   await _deleteInventoryItemUseCase(params: id);
+    // }
 
-    for(int i = 0; i < updateproduct.list_entry!.length; i++){
-       if (updateproduct.list_entry![i].id == null) {
-          // new item
-          print(updateproduct.list_entry![i].product);
-          updateproduct.list_entry![i].product = product.id;
-          await _addInventoryItemUseCase(params: updateproduct.list_entry![i]);
-        } else {
-          // not new
-          await _updateInventoryItemUseCase(params: updateproduct.list_entry![i]);
-        }
+    // for(int i = 0; i < updateproduct.list_entry!.length; i++){
+    //    if (updateproduct.list_entry![i].id == null) {
+    //       // new item
+    //       print(updateproduct.list_entry![i].product);
+    //       updateproduct.list_entry![i].product = product.id;
+    //       await _addInventoryItemUseCase(params: updateproduct.list_entry![i]);
+    //     } else {
+    //       // not new
+    //       await _updateInventoryItemUseCase(params: updateproduct.list_entry![i]);
+    //     }
         
-    }
+    // }
 
     emit(
         ProductDetailDone(product)

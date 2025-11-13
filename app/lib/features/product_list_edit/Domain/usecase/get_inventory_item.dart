@@ -10,7 +10,7 @@ class GetProductItemInvetoryUseCase implements UseCase<List<InventoryItemEntity>
 
   @override
   Future<List<InventoryItemEntity>> call({int ? params}) {
-    print("usecase get product from repository... ");
+    print("usecase get product items from repository... ");
     
     return _productRepository.getProductInventoryItem(params!);
   }
