@@ -1,4 +1,5 @@
 import 'package:app/features/product_list_edit/Data/models/inventory_item.dart';
+import 'package:flutter/material.dart';
 
 class InventoryItemEntity {
   int ? id;
@@ -11,6 +12,12 @@ class InventoryItemEntity {
   double ? raw_price;
   double ? price;
   double ? discount;
+  TextEditingController? countControllers;
+  TextEditingController? priceControllersBySize;
+  TextEditingController? rawPriceControllersBySize;
+  TextEditingController? discountControllersBySize;
+  TextEditingController? sizeControllersBySize;
+  TextEditingController? colorControllersBySize;
 
   InventoryItemEntity({
     this.id,
@@ -23,6 +30,12 @@ class InventoryItemEntity {
     this.price,
     this.discount,
     required this.barcode,
+    this.colorControllersBySize,
+    this.countControllers,
+    this.discountControllersBySize,
+    this.priceControllersBySize,
+    this.rawPriceControllersBySize,
+    this.sizeControllersBySize,
   });
 
 
@@ -37,7 +50,13 @@ class InventoryItemEntity {
       shop_quantity: model.shop_quantity,
       raw_price: model.raw_price,
       price: model.price,
-      discount: model.discount
+      discount: model.discount,
+      countControllers: TextEditingController(text: model.shop_quantity?.toString() ?? ""),
+      priceControllersBySize: TextEditingController(text: model.price?.toString() ?? ""),
+      rawPriceControllersBySize: TextEditingController(text: model.raw_price?.toString() ?? ""),
+      discountControllersBySize: TextEditingController(text: model.discount?.toString() ?? ""),
+      sizeControllersBySize: TextEditingController(text: model.size ?? ""),
+      colorControllersBySize: TextEditingController(text: model.color ?? ""),
     );
   }
 }

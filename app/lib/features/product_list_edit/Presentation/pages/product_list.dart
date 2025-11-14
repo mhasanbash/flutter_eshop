@@ -438,13 +438,13 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
 
   late List<InventoryItemEntity> list_entry;
 
-  Map<String, List<TextEditingController>> _countControllers = {};
+  // Map<String, List<TextEditingController>> _countControllers = {};
 
-  Map<String, TextEditingController> _priceControllersBySize = {};
-  Map<String, TextEditingController> _rawPriceControllersBySize = {};
-  Map<String, TextEditingController> _discountControllersBySize = {};
-  Map<String, TextEditingController> _sizeControllersBySize = {};
-  Map<String, List<TextEditingController>> _colorControllersBySize = {};
+  // Map<String, TextEditingController> _priceControllersBySize = {};
+  // Map<String, TextEditingController> _rawPriceControllersBySize = {};
+  // Map<String, TextEditingController> _discountControllersBySize = {};
+  // Map<String, TextEditingController> _sizeControllersBySize = {};
+  // Map<String, List<TextEditingController>> _colorControllersBySize = {};
 
   late Map<String, List<dynamic>> mapSize;
   late int lent;
@@ -468,64 +468,60 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
         }
         
 
-        if(_colorControllersBySize[key] != null){
-          _colorControllersBySize[key]!.add(TextEditingController(
-          text: widget.current_item![i].color?.toString() ?? ''
-          ));
-          _countControllers[key]!.add(TextEditingController(
-            text: widget.current_item![i].shop_quantity?.toString() ?? '',
-          )); 
-        }
-        else{
-          _colorControllersBySize[key] = [TextEditingController(
-          text: widget.current_item![i].color?.toString() ?? ''
-          )];
-          _countControllers[key] = [TextEditingController(
-            text: widget.current_item![i].shop_quantity?.toString() ?? '',
-          )]; 
-        }
+        // if(_colorControllersBySize[key] != null){
+        //   _colorControllersBySize[key]!.add(TextEditingController(
+        //   text: widget.current_item![i].color?.toString() ?? ''
+        //   ));
+        //   _countControllers[key]!.add(TextEditingController(
+        //     text: widget.current_item![i].shop_quantity?.toString() ?? '',
+        //   )); 
+        // }
+        // else{
+        //   _colorControllersBySize[key] = [TextEditingController(
+        //   text: widget.current_item![i].color?.toString() ?? ''
+        //   )];
+        //   _countControllers[key] = [TextEditingController(
+        //     text: widget.current_item![i].shop_quantity?.toString() ?? '',
+        //   )]; 
+        // }
         
         
         } else {
           mapSize[key] = [widget.current_item![i]];
 
-          _colorControllersBySize[key] = [TextEditingController(
-          text: widget.current_item![i].color?.toString() ?? ''
-          )];
-          _countControllers[key] = [TextEditingController(
-            text: widget.current_item![i].shop_quantity?.toString() ?? '',
-          )]; 
+          // _colorControllersBySize[key] = [TextEditingController(
+          // text: widget.current_item![i].color?.toString() ?? ''
+          // )];
+          // _countControllers[key] = [TextEditingController(
+          //   text: widget.current_item![i].shop_quantity?.toString() ?? '',
+          // )]; 
         
       }
 
-      if (!_priceControllersBySize.containsKey(key)) {
-        _priceControllersBySize[key] = TextEditingController(
-          text: widget.current_item![i].price?.toString() ?? '',
-        );
-          _rawPriceControllersBySize[key] = TextEditingController(
-            text: widget.current_item![i].raw_price?.toString() ?? '',
-        );
-          _discountControllersBySize[key] = TextEditingController(
-            text: widget.current_item![i].discount?.toString() ?? '',
-        );
-        _sizeControllersBySize[key] = TextEditingController(
-          text: widget.current_item![i].size?.toString() ?? '',
-        );
-      }
+      // if (!_priceControllersBySize.containsKey(key)) {
+      //   _priceControllersBySize[key] = TextEditingController(
+      //     text: widget.current_item![i].price?.toString() ?? '',
+      //   );
+      //     _rawPriceControllersBySize[key] = TextEditingController(
+      //       text: widget.current_item![i].raw_price?.toString() ?? '',
+      //   );
+      //     _discountControllersBySize[key] = TextEditingController(
+      //       text: widget.current_item![i].discount?.toString() ?? '',
+      //   );
+      //   _sizeControllersBySize[key] = TextEditingController(
+      //     text: widget.current_item![i].size?.toString() ?? '',
+      //   );
+      // }
       print("key is : ${key}");
       print("widget.current_item! is : ${widget.current_item!}");
       print("mapSize is : ${mapSize}");
-      print("_colorControllersBySize[key] is : ${_colorControllersBySize[key]}");
-      print("_countControllers[key] is : ${_countControllers[key]}");
+      // print("_colorControllersBySize[key] is : ${_colorControllersBySize[key]}");
+      // print("_countControllers[key] is : ${_countControllers[key]}");
     }
   }
 
   @override
   void dispose() {
-    _priceControllersBySize.values.forEach((c) => c.dispose());
-    _countControllers.values.forEach((c) => c.forEach((e) => e.dispose()));
-    _rawPriceControllersBySize.values.forEach((c) => c.dispose());
-    _discountControllersBySize.values.forEach((c) => c.dispose());
     super.dispose();
   }
 
@@ -540,7 +536,13 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
             shop_quantity: 0,
             size: size,
             price: price!,
-            raw_price: raw_price!
+            raw_price: raw_price!,
+            colorControllersBySize: TextEditingController(),
+            countControllers: TextEditingController(text: '0'),
+            discountControllersBySize: TextEditingController(),
+            priceControllersBySize: TextEditingController(text: price.toString()),
+            rawPriceControllersBySize: TextEditingController(text: raw_price.toString()),
+            sizeControllersBySize: TextEditingController(text: size)
           );
         // list_entry.add(newItem);
         // widget.entries_change(List.from(list_entry));
@@ -550,31 +552,37 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
         mapSize[size]!.add(
           newItem
         );
-        _countControllers[size]!.add(TextEditingController());
-        _colorControllersBySize[size]!.add(TextEditingController());
+        // _countControllers[size]!.add(TextEditingController());
+        // _colorControllersBySize[size]!.add(TextEditingController());
       }
       else{
         
-          _priceControllersBySize[size] = TextEditingController(
-          );
-            _rawPriceControllersBySize[size] = TextEditingController(
-          );
-            _discountControllersBySize[size] = TextEditingController(
-          );
-          _sizeControllersBySize[size] = TextEditingController(
-          );
+          // _priceControllersBySize[size] = TextEditingController(
+          // );
+          //   _rawPriceControllersBySize[size] = TextEditingController(
+          // );
+          //   _discountControllersBySize[size] = TextEditingController(
+          // );
+          // _sizeControllersBySize[size] = TextEditingController(
+          // );
           InventoryItemEntity newItem = InventoryItemEntity(
             barcode: '',
             color: null,
             shop_quantity: 0,
-            size: _sizeControllersBySize[size]!.text,
+            size: size,
+            colorControllersBySize: TextEditingController(),
+            countControllers: TextEditingController(text: '0'),
+            discountControllersBySize: TextEditingController(),
+            priceControllersBySize: TextEditingController(),
+            rawPriceControllersBySize: TextEditingController(),
+            sizeControllersBySize: TextEditingController(text: size)
           );
           // list_entry.add(newItem);
 
           mapSize[size] = [newItem];
 
-          _countControllers[size] = [TextEditingController()];
-          _colorControllersBySize[size] = [TextEditingController()];
+          // _countControllers[size] = [TextEditingController()];
+          // _colorControllersBySize[size] = [TextEditingController()];
       }
       
 
@@ -589,6 +597,9 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
     setState(() {
       if(mapSize[size]![index].id == null){
         mapSize[size]!.removeAt(index);
+        if (mapSize[size]!.length == 0){
+          mapSize.remove(size);
+        }
       }
       else{
         widget.deleted_entry.add(mapSize[size]![index].id!);
@@ -597,8 +608,8 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
           mapSize.remove(size);
         }
       }
-      _countControllers[size]!.removeAt(index);
-      _colorControllersBySize[size]!.removeAt(index);
+      // _countControllers[size]!.removeAt(index);
+      // _colorControllersBySize[size]!.removeAt(index);
     });
   }
 
@@ -643,7 +654,7 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                             Expanded(
                               child: TextFormField(
                                 decoration: const InputDecoration(labelText: 'سایز'),
-                                initialValue: _sizeControllersBySize[size]!.text,
+                                initialValue: size,//_sizeControllersBySize[size]!.text,
                                 style: const TextStyle(fontWeight: FontWeight.bold),
                                 onChanged: (val) {
                                   if (val.isEmpty || val == size) return;
@@ -654,11 +665,13 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                                       final oldList = mapSize[size]!;
 
 
-                                      _colorControllersBySize[val] =  _colorControllersBySize[size]!;
-                                      _countControllers[val] =  _countControllers[size]!;
+                                      // _colorControllersBySize[val] =  _colorControllersBySize[size]!;
+                                      // _countControllers[val] =  _countControllers[size]!;
 
                                       for (var item in oldList) {
                                         item.size = val;
+
+                                        item.sizeControllersBySize.text = val;
                                         
                                       }
 
@@ -668,23 +681,18 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                                       
                                   
 
-                                      _priceControllersBySize[val] = _priceControllersBySize[size]!;
-                                      _rawPriceControllersBySize[val] = _rawPriceControllersBySize[size]!;
-                                      _discountControllersBySize[val] = _discountControllersBySize[size]!;
-                                      _sizeControllersBySize[val] = _sizeControllersBySize[size]!;
+                                      // _priceControllersBySize[val] = _priceControllersBySize[size]!;
+                                      // _rawPriceControllersBySize[val] = _rawPriceControllersBySize[size]!;
+                                      // _discountControllersBySize[val] = _discountControllersBySize[size]!;
+                                      // _sizeControllersBySize[val] = _sizeControllersBySize[size]!;
 
-                                      _priceControllersBySize.remove(size);
-                                      _rawPriceControllersBySize.remove(size);
-                                      _discountControllersBySize.remove(size);
-                                      _sizeControllersBySize.remove(size);
+                                      // _priceControllersBySize.remove(size);
+                                      // _rawPriceControllersBySize.remove(size);
+                                      // _discountControllersBySize.remove(size);
+                                      // _sizeControllersBySize.remove(size);
                                     }
 
-                                    _sizeControllersBySize[val]!.text = val;
-
-
-
-                                    // list_entry = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
-                                    // widget.entries_change(list_entry);
+                                    // _sizeControllersBySize[val]!.text = val;
                                   });
                                 },
                                 validator: (v) => (v == null || v.isEmpty) ? 'سایز را وارد کنید' : null,              
@@ -731,9 +739,10 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                             TextFormField(
                               key: ValueKey('${size}_${stocks.indexOf(stock)}'),
                               decoration: const InputDecoration(labelText: 'رنگ'),
-                              controller: _colorControllersBySize[size]![stocks.indexOf(stock)],
+                              initialValue: stock.colorControllersBySize.text,//_colorControllersBySize[size]![stocks.indexOf(stock)],
                               onChanged: (val) => setState(() {
                                 stock.color = val;
+                                stock.colorControllersBySize.text = val;
                                 // widget.entries_change(List.from(list_entry)); 
                               }),
                             ),
@@ -761,10 +770,10 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                                               icon: const Icon(Icons.remove),
                                               onPressed: () {
                                                 setState(() {
-                                                  int currentValue = int.tryParse(_countControllers[size]![stocks.indexOf(stock)].text) ?? 0;
+                                                  int currentValue = int.tryParse(stock.countControllers.text) ?? 0;
                                                   if (currentValue > 0) {
                                                     currentValue -= 1;
-                                                    _countControllers[size]![stocks.indexOf(stock)].text = currentValue.toString();
+                                                    stock.countControllers.text = currentValue.toString();
                                                     stock.shop_quantity = currentValue;
                                                   }
                                                 });
@@ -774,12 +783,13 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                                               child: TextFormField(
                                                 key: ValueKey('${size}_${stocks.indexOf(stock)}'),
                                                 textAlign: TextAlign.center,
-                                                controller: _countControllers[size]![stocks.indexOf(stock)],
+                                                controller: stock.countControllers,//_countControllers[size]![stocks.indexOf(stock)],
                                                 keyboardType: const TextInputType.numberWithOptions(decimal: false),
                                                 onChanged: (value) {
                                                   final val = int.tryParse(value);
                                                   if (val != null && val >= 0) {
                                                     stock.shop_quantity = val;
+                                                    stock.countControllers.text = val.toString();
                                                   }
                                                 },
                                                 decoration: const InputDecoration(
@@ -792,9 +802,9 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                                               icon: const Icon(Icons.add),
                                               onPressed: () {
                                                 setState(() {
-                                                  int currentValue = int.tryParse(_countControllers[size]![stocks.indexOf(stock)].text) ?? 0;
+                                                  int currentValue = int.tryParse(stock.countControllers.text) ?? 0;
                                                   currentValue += 1;
-                                                  _countControllers[size]![stocks.indexOf(stock)].text = currentValue.toString();
+                                                  stock.countControllers.text = currentValue.toString();
                                                   stock.shop_quantity = currentValue;
                                                 });
                                               },
@@ -820,7 +830,7 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                     Align(
                       alignment: Alignment.centerRight,
                       child: TextButton.icon(
-                        onPressed: () => _addEntry(size,  double.tryParse(_priceControllersBySize[size]?.text ?? '') ?? 0.0  ,double.tryParse(_rawPriceControllersBySize[size]?.text ?? '') ?? 0.0),
+                        onPressed: () => _addEntry(size,  double.tryParse(mapSize[size]?[0].priceControllersBySize.text ?? '') ?? 0.0  ,double.tryParse(mapSize[size]?[0].priceControllersBySize.text ?? '') ?? 0.0),
                         icon: const Icon(Icons.add_circle_outline),
                         label: const Text('اضافه کردن رنگ'),
                       ),
@@ -832,32 +842,40 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                       children: [
                         Expanded(
                           child: TextFormField(
-                            key: ValueKey('${size}_${_rawPriceControllersBySize[size]!.text}'),
+                            // key: ValueKey('${size}_${mapSize[size]?[0].rawPriceControllersBySize?.text??""}'),
                             decoration: const InputDecoration(labelText: 'قیمت خام'),
-                            controller: _rawPriceControllersBySize[size],
+                            initialValue: mapSize[size]?[0].rawPriceControllersBySize.text,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             onChanged: (value) {
-                              final list = mapSize[size]!;
+                              setState(() {
+                                final list = mapSize[size]!;
 
                               for (var item in list) {
                                 item.raw_price = double.parse(value);
+                                item.rawPriceControllersBySize.text = value;
                               }
+                              });
+                              
                             },
                           ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: TextFormField(
-                            key: ValueKey('${size}_${_priceControllersBySize[size]!.text}'),
+                            // key: ValueKey('${size}_${mapSize[size]?[0].priceControllersBySize?.text?? ""}'),
                             decoration: const InputDecoration(labelText: 'قیمت فروش'),
-                            controller: _priceControllersBySize[size],
+                            initialValue: mapSize[size]?[0].priceControllersBySize.text,
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
                             onChanged: (value) {
-                              final list = mapSize[size]!;
+                              setState(() {
+                                final list = mapSize[size]!;
 
-                              for (var item in list) {
-                                item.price = double.parse(value);
-                              }
+                                for (var item in list) {
+                                  item.price = double.parse(value);
+                                  item.priceControllersBySize.text = value;
+                                }
+                              });
+                              
                             },
                           ),
                         ),
@@ -865,9 +883,9 @@ class _InventoryEntryState extends State<InventoryEntry> with AutomaticKeepAlive
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
-                      key: ValueKey('${size}_${_discountControllersBySize[size]!.text}'),
+                      key: ValueKey('${size}_${mapSize[size]?[0].discountControllersBySize?.text??""}'),
                       decoration: const InputDecoration(labelText: 'تخفیف'),
-                      controller: _discountControllersBySize[size],
+                      controller: mapSize[size]?[0].discountControllersBySize,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     ),
                   ],
@@ -1389,6 +1407,12 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                           raw_price: e.raw_price,
                           shop_quantity: e.shop_quantity,
                           barcode: e.barcode,
+                          countControllers: e.countControllers,
+                          colorControllersBySize: e.colorControllersBySize,
+                          discountControllersBySize: e.discountControllersBySize,
+                          priceControllersBySize: e.priceControllersBySize,
+                          rawPriceControllersBySize: e.rawPriceControllersBySize,
+                          sizeControllersBySize: e.sizeControllersBySize
                         )).toList() ?? [];
 
                         detail_of_product="";
