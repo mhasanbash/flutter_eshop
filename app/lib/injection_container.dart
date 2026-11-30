@@ -61,8 +61,8 @@ import 'package:app/features/sale_list_edit/Domain/repository/order_repo.dart';
 
 final sl = GetIt.instance;
 
-const String ip = "https://api.pgmode.ir";
-const String username = "09370239209";
+const String ip = "";
+const String username = "";
 const String password= "";
 
 
