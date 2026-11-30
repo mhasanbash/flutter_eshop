@@ -17,7 +17,7 @@ class MyNavigationDrawer extends StatelessWidget {
             decoration: BoxDecoration(
               image: DecorationImage(
                 image: AssetImage("assets/header.png"),
-                fit: BoxFit.cover, // 👈 عکس رو کامل پخش می‌کنه
+                fit: BoxFit.cover, 
               ),
             ),
             child: null, // چون دیگه محتوای داخلی نمی‌خوای
