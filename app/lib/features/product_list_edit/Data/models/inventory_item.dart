@@ -52,5 +52,4 @@ class InventoryItemModel extends InventoryItemEntity{
     );
   }
 
-
 }

@@ -1,3 +1,4 @@
+import 'package:app/core/config/app_config.dart';
 import 'dart:async';
 
 import 'package:app/core/utils/numbers.dart';

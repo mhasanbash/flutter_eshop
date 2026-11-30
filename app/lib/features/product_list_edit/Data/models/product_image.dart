@@ -1,6 +1,5 @@
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 
-
 class ProductImageModel extends ProductImageEntity {
   ProductImageModel({
     int ? id,

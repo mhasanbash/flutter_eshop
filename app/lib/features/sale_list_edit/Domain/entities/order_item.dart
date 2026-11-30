@@ -24,5 +24,4 @@ class OrderItemEntity {
     this.type
   });
 
-
 }

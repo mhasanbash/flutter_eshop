@@ -9,7 +9,6 @@ import 'package:app/features/sale_list_edit/Domain/usecase/get_item_by_barcode.d
 part 'order_event.dart';
 part 'order_state.dart';
 
-
 class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final GetItemUseCase _getItemUseCase;
   final GetOrdersUseCase _getOrdersUsecase;
@@ -51,9 +50,6 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         const OrdersLoading()
     );
     await Future<void>.delayed(const Duration(microseconds: 50));
-    // emit(
-    //     OrdersDone()
-    // );
     
   }
 
@@ -62,13 +58,11 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
     if (state is ItemDone) {
       final currentState = state as ItemDone;
       emit(const ItemLoading());
-      //emit inventory item ...
       
       emit(currentState.copyWith(message : event.message));
     }
     
   }
-
 
   Future<void> onGetItem(GetItem event, Emitter<OrderState> emit) async {
     emit(

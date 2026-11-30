@@ -1,47 +1,18 @@
-import 'dart:convert';
 
-import 'package:app/core/constants/constants.dart';
 import 'package:app/features/account_list_edit/Data/models/account.dart';
 import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
-import 'package:app/functions/token_function.dart';
 
 class AccountApiService {
   
-  String? accessToken;
   final Dio api;
 
+  /// Base URL, token and refresh handling live in the shared Dio interceptor
+  /// configured once at startup; this service only describes endpoints.
   AccountApiService(this.api);
 
-  /// Kept for compatibility with existing call sites. Base URL, token and
-  /// refresh handling live in the shared Dio interceptor and are configured
-  /// once at startup.
-  Future<void> addTokenToRequest() async {}
-
-
-  Future<bool> refreshToken() async {
-    final refreshToken = await getRefreshToken();
-    final response = await api
-        .post('/auth/jwt/refresh/', data: {'refresh': refreshToken});
-
-    if (response.statusCode == 200) {
-      print('new access token ${response.data.toString()}');
-      var data = jsonDecode(response.data);
-      await saveAccessToken(data['access'].toString());
-      return true;
-    } else {
-      // refresh token is wrong
-      accessToken = null;
-      //go to login
-      return false;
-    }
-  }
-
-
   Future<List<AccountModel>> fetchAccounts(List<String> params) async {
-    await addTokenToRequest();
-    
     try {
       
       final response;
@@ -50,7 +21,6 @@ class AccountApiService {
         response = await api.get('/account/acc_list/', queryParameters: {'search': params[0]});
       }
       else{
-        //response = await api.get('/account/acc_list/', queryParameters: {'search': params[0], 'page':params[1]});
         String finalUrl = "/account/acc_list/?${Uri.parse(params[1]).query}";
         response = await api.get(finalUrl);
       }
@@ -74,9 +44,7 @@ class AccountApiService {
     }
   }
 
-
   Future<void> addAccountsRequest(AccountModel acc) async {
-    await addTokenToRequest();
     try {
       final response = await api.post('/account/acc_create/', data: {'name': acc.name, 'date_joined' : acc.date_joined , 'reference_code': acc.reference_code ,'phone_number': acc.phone_number, 'score':acc.score.toString()});
 
@@ -90,10 +58,8 @@ class AccountApiService {
     }
   }
 
-
   Future<String> getRefrenceNameRequest(String code) async {
 
-    await addTokenToRequest();
     try {
       
       final response = await api.get('/account/acc_detail/$code');
@@ -113,11 +79,8 @@ class AccountApiService {
     }
   }
 
-
   Future<void> updateAccountsRequest(AccountModel acc) async {
     
-    await addTokenToRequest();
-    //print("name: ${acc.name} - phone_number:${acc.phone_number} - score:${acc.score} - reference_code:${acc.reference_code}");
     try {
       final response = await api.put('/account/acc_update/${acc.id}', data: {'name': acc.name, 'phone_number': acc.phone_number, 'score':acc.score.toString(), 'reference_code': acc.reference_code});
 
@@ -131,9 +94,7 @@ class AccountApiService {
     }
   }
 
-
   Future<void> deleteAccountsRequest(int id) async {
-    await addTokenToRequest();
     try {
       final response = await api.post('/account/acc_delete/', data: {'id': id});
 
@@ -149,8 +110,6 @@ class AccountApiService {
 
   
   Future<AccountModel?> getaAccountRequest(String phoneNumber) async {
-    await addTokenToRequest();
-    
     try {
       
       final response = await api.get('/account/acc_detail_phonenumber/$phoneNumber/',options: Options(
@@ -179,8 +138,6 @@ class AccountApiService {
   }
 
   Future<List<ChatModel>?> getChatsRequest() async {
-    await addTokenToRequest();
-    
     try {
       
       final response = await api.get('/chat/chat_list/',options: Options(
@@ -218,8 +175,6 @@ class AccountApiService {
   }
 
   Future<List<MessageModel>?> getMessagesRequest(int user_id) async {
-    await addTokenToRequest();
-    
     try {
       
       final response = await api.get('/chat/msg_list_user/$user_id',options: Options(
@@ -257,7 +212,5 @@ class AccountApiService {
   }
 
 }
-
-
 
  

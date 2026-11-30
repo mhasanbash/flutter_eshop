@@ -1,86 +1,89 @@
+import 'package:app/core/constants/app_constants.dart';
 import 'package:flutter/material.dart';
 
-
+/// Side menu shared by every page.
 class MyNavigationDrawer extends StatelessWidget {
   const MyNavigationDrawer({super.key});
+
+  static const List<_DrawerItem> _items = <_DrawerItem>[
+    _DrawerItem(
+      icon: Icons.point_of_sale,
+      label: AppStrings.navSales,
+      route: AppRoutes.home,
+    ),
+    _DrawerItem(
+      icon: Icons.inventory_2_outlined,
+      label: AppStrings.navProducts,
+      route: AppRoutes.products,
+    ),
+    _DrawerItem(
+      icon: Icons.account_balance_wallet_outlined,
+      label: AppStrings.navDailyReport,
+      route: AppRoutes.dailyReport,
+    ),
+    _DrawerItem(
+      icon: Icons.people_outline,
+      label: AppStrings.navAccounts,
+      route: AppRoutes.accounts,
+    ),
+    _DrawerItem(
+      icon: Icons.receipt_long_outlined,
+      label: AppStrings.navSalesReport,
+      route: AppRoutes.salesReport,
+    ),
+    _DrawerItem(
+      icon: Icons.shopping_bag_outlined,
+      label: AppStrings.navPurchaseReport,
+      route: AppRoutes.purchaseReport,
+    ),
+    _DrawerItem(
+      icon: Icons.insights_outlined,
+      label: AppStrings.navSalesChart,
+      route: AppRoutes.salesChart,
+    ),
+    _DrawerItem(
+      icon: Icons.chat_bubble_outline,
+      label: AppStrings.navChats,
+      route: AppRoutes.chats,
+    ),
+  ];
 
   @override
   Widget build(BuildContext context) {
     return Drawer(
-      
-      backgroundColor: Colors.blue[100],
+      backgroundColor: AppColors.drawerBackground,
       child: ListView(
-    // Important: Remove any padding from the ListView.
         padding: EdgeInsets.zero,
-        children: [
+        children: <Widget>[
           const DrawerHeader(
             decoration: BoxDecoration(
               image: DecorationImage(
-                image: AssetImage("assets/header.png"),
-                fit: BoxFit.cover, 
+                image: AssetImage('assets/header.png'),
+                fit: BoxFit.cover,
               ),
             ),
-            child: null, // چون دیگه محتوای داخلی نمی‌خوای
+            child: null,
           ),
-
-          ListTile(
-            leading: const Icon(Icons.point_of_sale),
-            title: const Text('فروش (صندوق)'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/home');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.inventory_2_outlined),
-            title: const Text('محصولات'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/product');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.account_balance_wallet_outlined),
-            title: const Text('گزارش پایان روز'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/dailyReport');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.people_outline),
-            title: const Text('کاربران'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/account');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.receipt_long_outlined),
-            title: const Text('گزارش فروش'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/report');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.shopping_bag_outlined),
-            title: const Text('گزارش خرید'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/reportOfBuy');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.insights_outlined),
-            title: const Text('نمودار فروش'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/sales');
-            },
-          ),
-          ListTile(
-            leading: const Icon(Icons.chat_bubble_outline),
-            title: const Text('گفت و گو'),
-            onTap: () {
-              Navigator.pushReplacementNamed(context, '/chats');
-            },
-          ),
+          for (final _DrawerItem item in _items)
+            ListTile(
+              leading: Icon(item.icon),
+              title: Text(item.label),
+              onTap: () => Navigator.pushReplacementNamed(context, item.route),
+            ),
         ],
       ),
     );
   }
+}
+
+class _DrawerItem {
+  const _DrawerItem({
+    required this.icon,
+    required this.label,
+    required this.route,
+  });
+
+  final IconData icon;
+  final String label;
+  final String route;
 }

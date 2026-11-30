@@ -1,16 +1,14 @@
 
 import 'dart:convert';
 
-import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/features/account_list_edit/Domain/entities/chat.dart';
 import 'package:app/features/account_list_edit/Presentation/bloc/chats/chat_bloc.dart';
-import 'package:app/functions/token_function.dart';
+import 'package:app/core/network/token_store.dart';
 import 'package:app/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:web_socket_channel/web_socket_channel.dart';
-
 
 class ChatList extends StatefulWidget {
   const ChatList({super.key});
@@ -25,7 +23,6 @@ class _ChatListState extends State<ChatList> {
   @override
   void initState() {
     super.initState();
-    // context.read<ChatBloc>().add(GetChats());
   }
 
   @override
@@ -189,7 +186,6 @@ class _ChatListState extends State<ChatList> {
   }
 }
 
-
 class ChatMessages extends StatefulWidget {
   final int userId;
   final String token;
@@ -215,7 +211,7 @@ class _ChatMessagesState extends State<ChatMessages> {
       Uri.parse('wss://api.pgmode.ir/ws/chat/?token=${widget.token}&user_id=${widget.userId}'),
     );
 
-    // گوش دادن به پیام‌های جدید از سرور
+    // Listen for new messages from the server.
     channel.stream.listen((event) {
       
       final data = jsonDecode(event);
@@ -237,7 +233,7 @@ class _ChatMessagesState extends State<ChatMessages> {
 
   @override
   void dispose() {
-    channel.sink.close(); // بستن اتصال
+    channel.sink.close();
     _controller.dispose();
     super.dispose();
   }
@@ -256,7 +252,6 @@ class _ChatMessagesState extends State<ChatMessages> {
       }));
 
     setState(() {
-      // _messages.insert(0, msg);
       _controller.clear();
     });
   }
@@ -287,7 +282,7 @@ class _ChatMessagesState extends State<ChatMessages> {
 
       body: Column(
         children: [
-          // لیست پیام‌ها
+          // Message list.
           Expanded(
             child: BlocConsumer<ChatBloc, ChatState>(
               listenWhen: (previous, current) => current is MessagesDone,
@@ -303,11 +298,10 @@ class _ChatMessagesState extends State<ChatMessages> {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                // 2️⃣ اگه پیام‌ها لود شدن
+                // Messages loaded.
                 else if (state is MessagesDone && state.msgs != null) {
-                  // allMessages.addAll(_messages);
                   if (allMessages.isEmpty) {
-                    // 3️⃣ اگه هیچ پیامی وجود نداشت
+                    // Empty inbox.
                     return const Center(
                       child: Text(
                         '💬 هنوز پیامی وجود ندارد.',
@@ -373,7 +367,7 @@ class _ChatMessagesState extends State<ChatMessages> {
             ),
           ),
 
-          // فیلد ورودی پیام
+          // Message input.
           SafeArea(
             child: Container(
               padding:
@@ -430,6 +424,19 @@ class _ChatMessagesState extends State<ChatMessages> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Chat screen wired to the shared [ChatBloc].
+class ChatPage extends StatelessWidget {
+  const ChatPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: sl<ChatBloc>()..add(GetChats()),
+      child: const ChatList(),
     );
   }
 }

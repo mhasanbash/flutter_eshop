@@ -49,7 +49,6 @@ class ProductRepositoryImpl implements ProductRepository {
     return _productApiService.getCategoriesRequest();
   }
 
-
   @override
   Future<ProductEntity?> addProduct(ProductEntity product) async {
     return _productApiService.addProductRequest(
@@ -83,7 +82,6 @@ class ProductRepositoryImpl implements ProductRepository {
   Future<void> deleteInventoryItem(int id) async {
     await _productApiService.deleteInventoryItemRequest(id);
   }
-
 
   @override
   Future<void> deleteProducts(List<int> ids) async {

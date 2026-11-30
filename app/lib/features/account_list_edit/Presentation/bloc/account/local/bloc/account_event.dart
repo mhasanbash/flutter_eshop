@@ -13,7 +13,6 @@ sealed class AccountEvent extends Equatable {
   List<Object?> get props => [acc, id];
 }
 
-
 class GetAccounts extends AccountEvent {
   const GetAccounts(String phoneNumber) : super(phoneNumber: phoneNumber); 
 }
@@ -33,5 +32,4 @@ class DeleteAccounts extends AccountEvent {
 class LoadMoreAccounts extends AccountEvent {
   const LoadMoreAccounts(List<AccountEntitiy> prevs ,String nextPageUrl,String phoneNumber) : super(prevs:prevs ,nextPageUrl : nextPageUrl, phoneNumber:phoneNumber);  
 }
-
 

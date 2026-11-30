@@ -7,7 +7,6 @@ import 'package:app/features/account_list_edit/Domain/repository/account_repo.da
 import 'package:app/features/account_list_edit/Domain/usecase/get_reference.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
-import 'dart:io';
 
 class AccountRepositoryImpl implements AccountRepository {
 
@@ -40,11 +39,8 @@ class AccountRepositoryImpl implements AccountRepository {
     }
   }
 
-
   @override
   Future<List<AccountModel>> getAccountDatabase(List<String> params) async {
-
-
 
     final dataState = await getAccount(params);
     
@@ -64,14 +60,12 @@ class AccountRepositoryImpl implements AccountRepository {
     return dataState.data!;
   }
 
-
   @override
   Future<void> addAccounts(AccountEntitiy acc) async {
 
     await _accountApiService.addAccountsRequest(AccountModel.fromEntity(acc));
 
   }
-
 
   @override
   Future<String?> getRefrenceName(String refCode) async {
@@ -80,7 +74,6 @@ class AccountRepositoryImpl implements AccountRepository {
     print('refName is : $refName');
     return refName;
   }
-
 
   @override
   Future<void> updateAccount(AccountEntitiy acc) async {

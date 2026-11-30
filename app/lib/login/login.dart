@@ -3,29 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' show ImageFilter;
 
+import 'package:app/core/config/app_config.dart';
+import 'package:app/core/constants/app_constants.dart';
+import 'package:app/core/network/token_store.dart';
 import 'package:app/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
-
-ConfigService config = sl<ConfigService>();
-
-class LoginDetail {
-  LoginDetail(this.username, this.password, this.ip);
-  String? username;
-  String? password;
-  String? ip;
-}
-
-Future<void> saveAccessToken(String token) async {
-  final SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.setString('accessToken', token);
-}
-
-Future<void> saveRefreshToken(String token) async {
-  final SharedPreferences prefs = await SharedPreferences.getInstance();
-  await prefs.setString('refreshToken', token);
-}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -35,7 +18,7 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  static const Duration _requestTimeout = Duration(seconds: 60);
+  ConfigService get _config => sl<ConfigService>();
 
   final TextEditingController _phonenumberController =
       TextEditingController(text: sl<LoginDetail>().username);
@@ -62,7 +45,7 @@ class _LoginPageState extends State<LoginPage> {
 
     // The host field is hidden in the UI. Empty input keeps the configured
     // server instead of turning the base URL into a broken value.
-    config.setBaseUrl(sl<LoginDetail>().ip!);
+    _config.setBaseUrl(sl<LoginDetail>().ip!);
 
     setState(() {
       isloading = true;
@@ -71,7 +54,7 @@ class _LoginPageState extends State<LoginPage> {
     try {
       final http.Response response = await http
           .post(
-            Uri.parse('${config.baseUrl}/auth/jwt/create/'),
+            Uri.parse('${_config.baseUrl}/auth/jwt/create/'),
             headers: const <String, String>{
               'Content-Type': 'application/json; charset=UTF-8',
             },
@@ -80,7 +63,7 @@ class _LoginPageState extends State<LoginPage> {
               'password': password,
             }),
           )
-          .timeout(_requestTimeout);
+          .timeout(AppConfig.loginTimeout);
 
       if (!mounted) {
         return;
@@ -89,33 +72,33 @@ class _LoginPageState extends State<LoginPage> {
     } on TimeoutException {
       await _showLoginError(
         'سرور در زمان مقرر پاسخ نداد.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/\n'
-            'زمان انتظار: ${_requestTimeout.inSeconds} ثانیه',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/\n'
+            'زمان انتظار: ${AppConfig.loginTimeout.inSeconds} ثانیه',
       );
     } on HandshakeException catch (error) {
       await _showLoginError(
         'اتصال امن (HTTPS) با سرور برقرار نشد.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
       );
     } on SocketException catch (error) {
       await _showLoginError(
         'اتصال به سرور برقرار نیست.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
       );
     } on http.ClientException catch (error) {
       await _showLoginError(
         'اتصال به سرور برقرار نیست.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/ \n${_short(error.message)}',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/ \n${_short(error.message)}',
       );
     } on FormatException catch (error) {
       await _showLoginError(
         'آدرس سرور یا پاسخ آن قابل خواندن نیست.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/ \n${_short(error.message)}',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/ \n${_short(error.message)}',
       );
     } catch (error) {
       await _showLoginError(
         'خطای غیرمنتظره در ارتباط با سرور رخ داد.',
-        detail: 'آدرس سرور: ${config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
+        detail: 'آدرس سرور: ${_config.baseUrl}/auth/jwt/create/ \n${_short(error.toString())}',
       );
     } finally {
       if (mounted) {
@@ -142,7 +125,7 @@ class _LoginPageState extends State<LoginPage> {
         await _showLoginError(
           'پاسخ سرور برای ورود کامل نیست.',
           detail: 'توکن دسترسی در پاسخ سرور وجود ندارد.\n'
-              'آدرس سرور: ${config.baseUrl}',
+              'آدرس سرور: ${_config.baseUrl}',
           statusCode: status,
         );
         return;
@@ -195,7 +178,7 @@ class _LoginPageState extends State<LoginPage> {
     if (status == 404) {
       await _showLoginError(
         'مسیر ورود در سرور پیدا نشد.',
-        detail: serverMessage ?? 'آدرس سرور: ${config.baseUrl}',
+        detail: serverMessage ?? 'آدرس سرور: ${_config.baseUrl}',
         statusCode: status,
       );
       return;
@@ -237,7 +220,7 @@ class _LoginPageState extends State<LoginPage> {
     await showDialog<void>(
       context: context,
       builder: (BuildContext ctx) => AlertDialog(
-        title: const Text('خطا در ورود'),
+        title: const Text(AppStrings.loginErrorTitle),
         scrollable: true,
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -246,14 +229,14 @@ class _LoginPageState extends State<LoginPage> {
             Text(
               message,
               style: const TextStyle(
-                color: Color(0xFFC62828),
+                color: AppColors.danger,
                 fontWeight: FontWeight.bold,
               ),
             ),
             if (trimmedDetail.isNotEmpty) ...<Widget>[
               const SizedBox(height: 12),
               const Text(
-                'جزئیات:',
+                AppStrings.loginDetailsLabel,
                 style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
@@ -279,7 +262,7 @@ class _LoginPageState extends State<LoginPage> {
             onPressed: () {
               Navigator.of(ctx).pop();
             },
-            child: const Text('باشه'),
+            child: const Text(AppStrings.loginDismiss),
           ),
         ],
       ),
@@ -350,18 +333,18 @@ class _LoginPageState extends State<LoginPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFE3F2FD),
+      backgroundColor: AppColors.loginBackground,
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 24),
           child: Column(
             children: <Widget>[
               const Text(
-                'فروشگاه خلیج فارس',
+                AppStrings.appTitle,
                 style: TextStyle(
                   fontSize: 28,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF0288D1),
+                  color: AppColors.primary,
                 ),
               ),
               const SizedBox(height: 40),
@@ -369,9 +352,9 @@ class _LoginPageState extends State<LoginPage> {
                 child: TextField(
                   controller: _phonenumberController,
                   decoration: const InputDecoration(
-                    hintText: 'شماره تلفن',
+                    hintText: AppStrings.loginPhoneHint,
                     border: InputBorder.none,
-                    prefixIcon: Icon(Icons.phone, color: Color(0xFF0288D1)),
+                    prefixIcon: Icon(Icons.phone, color: AppColors.primary),
                   ),
                   keyboardType: TextInputType.emailAddress,
                 ),
@@ -381,10 +364,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: TextField(
                   controller: _passwordController,
                   decoration: const InputDecoration(
-                    hintText: 'رمز عبور',
+                    hintText: AppStrings.loginPasswordHint,
                     border: InputBorder.none,
                     prefixIcon:
-                        Icon(Icons.lock_outline, color: Color(0xFF0288D1)),
+                        Icon(Icons.lock_outline, color: AppColors.primary),
                   ),
                   obscureText: true,
                 ),
@@ -393,7 +376,7 @@ class _LoginPageState extends State<LoginPage> {
               isloading
                   ? const Center(
                       child:
-                          CircularProgressIndicator(color: Color(0xFF29B6F6)),
+                          CircularProgressIndicator(color: AppColors.accent),
                     )
                   : _buildGlassCard(
                       child: SizedBox(
@@ -401,15 +384,15 @@ class _LoginPageState extends State<LoginPage> {
                         child: TextButton(
                           onPressed: _login,
                           style: TextButton.styleFrom(
-                            backgroundColor: const Color(0xFF29B6F6),
+                            backgroundColor: AppColors.accent,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: BorderRadius.circular(AppDimens.cardRadius),
                             ),
                           ),
                           child: const Padding(
                             padding: EdgeInsets.symmetric(vertical: 14),
                             child: Text(
-                              'ورود',
+                              AppStrings.loginTitle,
                               style: TextStyle(
                                 fontSize: 16,
                                 color: Colors.white,
@@ -430,14 +413,14 @@ class _LoginPageState extends State<LoginPage> {
 
   Widget _buildGlassCard({required Widget child}) {
     return ClipRRect(
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.circular(AppDimens.cardRadius),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        filter: ImageFilter.blur(sigmaX: AppDimens.cardBlur, sigmaY: AppDimens.cardBlur),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.4),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppDimens.cardRadius),
             border: Border.all(
               color: Colors.white.withOpacity(0.3),
             ),

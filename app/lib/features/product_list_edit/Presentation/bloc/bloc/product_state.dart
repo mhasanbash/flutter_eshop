@@ -39,7 +39,3 @@ class ProductsDone extends ProductState {
   }
 }
 
-// class ImageProductsLoading extends ProductState { 
-//   const ImageProductsLoading();
-// }
-

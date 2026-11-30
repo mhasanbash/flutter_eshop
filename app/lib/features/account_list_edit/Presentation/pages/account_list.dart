@@ -1,7 +1,5 @@
-import 'dart:math';
 
 import 'package:app/features/account_list_edit/Data/models/account.dart';
-import 'package:app/features/account_list_edit/Domain/usecase/get_reference.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/add_account.dart';
 import 'package:app/features/account_list_edit/Presentation/bloc/account/local/bloc/account_bloc.dart';
 import 'package:app/injection_container.dart';
@@ -10,7 +8,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:intl/intl.dart';
-
 
 class AccountListWidget extends StatefulWidget {
   const AccountListWidget({super.key});
@@ -21,12 +18,8 @@ class AccountListWidget extends StatefulWidget {
 
 class _AccountListWidgetState extends State<AccountListWidget> {
 
-  Key _widgetKey = UniqueKey();  // Define a key
-
   void _rebuildCompletely() {
-    setState(() {
-      _widgetKey = UniqueKey();  // Change the key to force a rebuild
-    });
+    setState(() {});
   }
 
   @override
@@ -46,8 +39,6 @@ class _AccountListWidgetState extends State<AccountListWidget> {
       child: ListTileSelectExample(onRebuildParent: _rebuildCompletely,)));
   }
 }
-
-
 
 class ListTileSelectExample extends StatefulWidget {
   const ListTileSelectExample({super.key, required this.onRebuildParent});
@@ -75,7 +66,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    //sl<AccountBloc>().add(const GetAccounts());
   }
 
   @override
@@ -87,7 +77,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
     if (enteredKeyword == "" || enteredKeyword.isEmpty) {
       sl<AccountManager>().phoneNumber = "";
       sl<AccountBloc>().add(GetAccounts(enteredKeyword));
-      // if the search field is empty or only contains white-space, we'll display all users
+      // An empty query shows every user.
     } else {
       sl<AccountManager>().phoneNumber = enteredKeyword;
       sl<AccountBloc>().add(GetAccounts(enteredKeyword));
@@ -146,11 +136,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                   inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                   ),
                   
-                // CodeCheckForm(change_controller_text: (String code, String name) => {setState(() {
-                //   reference_code = code;
-                //   reference_name = name;
-                // })},
-                // )
 
             ],
             ),
@@ -178,7 +163,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                   is_deleted: false,
                   is_updated: true,
                 );
-
 
                 await sl<AddAccountUseCase>().call(params: newacc);
                 sl<AccountBloc>().add(SaveAccounts(newacc));
@@ -215,7 +199,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
               onPressed: () async {
                 for (var i in _selectedaccounttid){
                   print(i);
-                  // sl<DeleteLocalAccountUseCase>().call(params: i);
                   sl<AccountBloc>().add(DeleteAccounts(i));
                 }
                 setState(() {
@@ -224,7 +207,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                 });
                 
                 isSelectionMode = false;
-                //widget.onRebuildParent();
               },
             ),
           ]
@@ -313,9 +295,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
         children: [
           Center(
               child: Container(
-                //width: 300, // Fixed width for the entire container
                 height: MediaQuery.of(context).size.height * 0.15,
-                //margin: const EdgeInsets.symmetric(vertical: 7, horizontal: 0),
                 decoration: BoxDecoration(
                   color: Colors.grey[300], // Rounded corners
                   boxShadow: [
@@ -399,7 +379,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
   }
 }
 
-
 class ListBuilder extends StatefulWidget {
   ListBuilder({
     required this.key,
@@ -459,7 +438,7 @@ class _ListBuilderState extends State<ListBuilder> {
     super.initState();
   }
 
-  // This function is called whenever the text field changes
+  // Rebuilds the result list whenever the query changes.
   
 
   void _showDetailsDialog(BuildContext context, AccountEntitiy row) {
@@ -493,10 +472,6 @@ class _ListBuilderState extends State<ListBuilder> {
                   controller: referenceController,
                   decoration: InputDecoration(labelText: 'معرف'),
                 ),
-                // CodeCheckForm(change_controller_text: (String code, String name) => {setState(() {
-                //   reference_code = code;
-                //   reference_name = name;
-                // })}),
               ],
             ),
           ),
@@ -514,10 +489,6 @@ class _ListBuilderState extends State<ListBuilder> {
                   row.name = titleController.text;
                   row.phone_number = phonenumberController.text;
                   row.score = double.parse(scoreController.text);
-                  // if (reference_code != null) {
-                  //   row.reference_code = reference_code;
-                  //   print("new : reference_code =  $reference_code");
-                  // }
                 });
                 sl<AccountBloc>().add(UpdateAccounts(row));
                 
@@ -547,7 +518,7 @@ class _ListBuilderState extends State<ListBuilder> {
         double rowWidth = constraints.maxWidth;
         return Column(
           children: [
-            // Header Row
+            // Header row.
             Container(
               height: rowHeight*0.12,
               color: Colors.grey[300],
@@ -558,20 +529,16 @@ class _ListBuilderState extends State<ListBuilder> {
                     SizedBox(width: rowWidth*0.2,child: const Text('نام ')),
                     SizedBox(width: rowWidth*0.2,child: const Text('شماره تماس')),
                     SizedBox(width: rowWidth*0.1,child: const Text('امتیاز')),
-                    //SizedBox(width: rowWidth*0.2,child: const Text('معرف')),
                     SizedBox(width: rowWidth*0.2,child: const Text('کد کاربر')),
                   ],
                 ),
               ),
             ),
-            // ListView inside Expanded to handle scrolling
             Expanded(
               child: ListView.builder(
                 controller: _scrollController,
                 itemCount:_foundUsers.length + (isLoading ? 1 : 0),
                 itemBuilder: (_, int index) {
-                  //print("sl<AccountManager>().nextPageUrl : ${sl<AccountManager>().nextPageUrl}");
-                  //print("${index} / ${_foundUsers.length}, $isLoading");
                   if (index == _foundUsers.length) {
                     print("load more ...");
                     if (sl<AccountManager>().nextPageUrl == null) return const SizedBox(); 
@@ -622,7 +589,6 @@ class _ListBuilderState extends State<ListBuilder> {
                         SizedBox(width: rowWidth*0.2 ,child: Text(row.name!)),
                         SizedBox(width: rowWidth*0.2 ,child: Text(row.phone_number!)),
                         SizedBox(width: rowWidth*0.1 ,child: Text(row.score.toString())),
-                        //Container(width: rowWidth*0.2 ,child: Text(row.reference_name!)),
                         SizedBox(width: rowWidth*0.2 ,child: Text(row.discount_code!)),
                       ],
                     ),

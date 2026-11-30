@@ -1,3 +1,4 @@
+import 'package:app/core/config/app_config.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -185,7 +186,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     }
   }
 
-  // ---------------------------------------------------------------- drafts
+  // Drafts
 
   void _scheduleDraftSave() {
     if (_suppressDraft || _saved || _loading) return;
@@ -273,7 +274,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     });
   }
 
-  // ---------------------------------------------------------------- images
+  // Images
 
   Future<void> _pickMainImage() async {
     try {
@@ -343,7 +344,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     if (mounted) setState(() => _gallery = images);
   }
 
-  // ------------------------------------------------------------------ save
+  // Saving
 
   String _newSlug() {
     final stamp = DateTime.now().millisecondsSinceEpoch.toRadixString(36);
@@ -587,7 +588,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
     );
   }
 
-  // --------------------------------------------------------------- labels
+  // Labels
 
   void _openBarcodeLabels() {
     final labels = _labelData();
@@ -616,7 +617,7 @@ class _ProductEditorPageState extends State<ProductEditorPage> {
         .toList();
   }
 
-  // ------------------------------------------------------------------ ui
+  // UI
 
   void _showMessage(String message) {
     if (!mounted) return;

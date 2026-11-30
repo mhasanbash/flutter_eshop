@@ -6,7 +6,6 @@ import 'package:equatable/equatable.dart';
 part 'sales_event.dart';
 part 'sales_state.dart';
 
-
 class SaleBloc extends Bloc<SaleEvent, SaleState> {
   final GetSalesDataUseCase _getSalesDataUseCase;
 
@@ -15,8 +14,6 @@ class SaleBloc extends Bloc<SaleEvent, SaleState> {
     ) : super(const SaleLoading()){
       on <GetSaleReport> (onGetSaleReport);
     }
-
-
 
   Future<void> onGetSaleReport(GetSaleReport event, Emitter<SaleState> emit) async {
      emit(

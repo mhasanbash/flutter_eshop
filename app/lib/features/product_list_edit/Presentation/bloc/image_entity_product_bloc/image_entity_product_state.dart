@@ -11,7 +11,6 @@ sealed class ImageProductsState extends Equatable {
   List<Object> get props => [];
 }
 
-
 class ImageProductsDone extends ImageProductsState {
   final List<ProductImageEntity> images;
   final List<InventoryItemEntity> entries;

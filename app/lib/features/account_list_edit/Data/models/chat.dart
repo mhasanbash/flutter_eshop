@@ -1,7 +1,5 @@
-import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:app/features/account_list_edit/Domain/entities/chat.dart';
 import 'package:floor/floor.dart';
-
 
 class ChatModel extends ChatEntitiy {
   ChatModel({
@@ -35,7 +33,6 @@ class ChatModel extends ChatEntitiy {
   }
 }
 
-
 class MessageModel extends MessageEntitiy {
   MessageModel({
   @PrimaryKey(autoGenerate: true)
@@ -67,8 +64,6 @@ class MessageModel extends MessageEntitiy {
     );
   }
 }
-
-
 
 class ChatManager {
   String? nextPageUrl;

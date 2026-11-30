@@ -38,7 +38,6 @@ class InventoryItemEntity {
     this.sizeControllersBySize,
   });
 
-
   factory InventoryItemEntity.fromModel(InventoryItemModel model) {
     return InventoryItemEntity(
       id: model.id,

@@ -6,8 +6,6 @@ class SalesEntryModel extends SalesEntryEntity{
     super.total,
   });
 
-
-
   factory SalesEntryModel.fromJson(Map<String, dynamic> json, {bool isMonthly = false}) {
     final rawDate = isMonthly ? json['month'] : json['day'];
     return SalesEntryModel(
@@ -22,7 +20,6 @@ class SalesReportModel extends SalesReportEntity {
     super.totalAmount,
     super.totalAmountRaw,
     super.totalAmountPaid,
-    //value of hole products:
     super.sumRawPriceItems,
     super.sumPriceItems,
     super.reportList

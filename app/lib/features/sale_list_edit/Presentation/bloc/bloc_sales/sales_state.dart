@@ -17,7 +17,6 @@ class SaleDone extends SaleState {
   const SaleDone(SalesReportModel ? report) : super(report : report);
 }
 
-
 class ErrorState extends SaleState {
   final String message;
 

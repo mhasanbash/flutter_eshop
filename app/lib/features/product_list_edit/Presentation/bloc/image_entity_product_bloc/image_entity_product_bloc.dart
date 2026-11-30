@@ -1,4 +1,3 @@
-import 'dart:math';
 
 import 'package:app/features/product_list_edit/Domain/entities/inventory_item.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
@@ -41,7 +40,6 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
 
   
 
-  // get image and inventory item
   Future<void> ongetProductImage(GetImageProduct event, Emitter<ImageProductsState> emit) async {
     print("in out of if get image prodcut");
     final prevState = state;
@@ -50,7 +48,6 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
     print("in get image prodcut");
     
     emit(const ImageProductsLoading());
-    //emit inventory item ...
     final images = await _getProductImageUseCase(params: event.id);
     final list_items = await _getProductItemInvetoryUseCase(params: event.id);
 
@@ -66,18 +63,15 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
     
   }
 
-
   Future<void> ongetProductInventoryItem(GetInventoryItemProduct event, Emitter<ImageProductsState> emit) async {
     if (state is ImageProductsDone) {
       final currentState = state as ImageProductsDone;
       emit(const ImageProductsLoading());
-      //emit inventory item ...]
       final list_items = await _getProductItemInvetoryUseCase(params: event.id);
       
       emit(currentState.copyWith(entries: list_items));
     }
   }
-
 
   Future<void> onsaveImage(SaveImageProducts saveimage, Emitter<ImageProductsState> emit) async {
     
@@ -97,7 +91,6 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
       emit(ImageProductsDone(updatedImages, list_items));
     }
   }
-
 
   Future<void> onupdateInventoryItem(UpdateInventoryItemProducts event, Emitter<ImageProductsState> emit) async {
     
@@ -135,7 +128,6 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
     emit(prevState.copyWith(entries: list_items));
   }
 
-
   Future<void> ondeleteImage(DeleteImageProducts deleteimage, Emitter<ImageProductsState> emit) async {
     
     final prevState = state;
@@ -147,7 +139,6 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
     print(deleteimage.image!.productid);
     final updatedImages = await _getProductImageUseCase(params: deleteimage.image!.productid);
     final list_items = await _getProductItemInvetoryUseCase(params: deleteimage.image!.productid);
-
 
     if (prevState is ImageProductsDone) {
       emit(prevState.copyWith(images: updatedImages));

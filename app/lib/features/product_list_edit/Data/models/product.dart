@@ -1,6 +1,5 @@
 import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 
-
 class ProductModel extends ProductEntity{
   ProductModel({
   int ? id,

@@ -1,6 +1,5 @@
 import 'package:app/features/sale_list_edit/Domain/entities/order.dart';
 
-
 class OrderModel extends OrderEntity{
   OrderModel({
   int ? id,

@@ -6,7 +6,6 @@ import 'package:app/features/sale_list_edit/Domain/entities/order_item.dart';
 import 'package:app/features/sale_list_edit/Domain/repository/order_repo.dart';
 import 'package:app/features/sale_list_edit/Data/data_sources/remote/sale_api_service.dart';
 
-
 class OrderRepositoryImpl implements OrderRepository {
 
   final OrderApiService _orderApiService;

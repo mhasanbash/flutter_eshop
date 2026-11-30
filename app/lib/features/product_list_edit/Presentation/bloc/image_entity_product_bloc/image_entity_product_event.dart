@@ -31,6 +31,3 @@ class DeleteImageProducts extends ImageEntityEvent {
   const DeleteImageProducts(ProductImageEntity image) : super(image : image);  
 }
 
-
-
-

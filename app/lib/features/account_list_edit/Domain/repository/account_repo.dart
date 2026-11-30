@@ -3,7 +3,6 @@ import 'package:app/features/account_list_edit/Data/models/chat.dart';
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 
 abstract class AccountRepository{
-  // api servies
   Future<DataState<List<AccountEntitiy>>> getAccount(List<String> params);
 
   Future<List<AccountEntitiy>> getAccountDatabase(List<String> params);

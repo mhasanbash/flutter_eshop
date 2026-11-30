@@ -1,5 +1,4 @@
 import 'package:app/core/usecase/usecase.dart';
-import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:app/features/account_list_edit/Domain/entities/chat.dart';
 import 'package:app/features/account_list_edit/Domain/repository/account_repo.dart';
 

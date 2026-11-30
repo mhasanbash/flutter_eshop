@@ -35,4 +35,3 @@ class ErrorDetailState extends OrderDetailState {
   const ErrorDetailState(this.message);
 }
 
-

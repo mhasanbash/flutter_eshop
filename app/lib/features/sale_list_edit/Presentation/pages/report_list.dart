@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:app/features/sale_list_edit/Data/models/order.dart';
+import 'package:app/core/utils/jalali_date.dart';
 import 'package:app/features/sale_list_edit/Domain/entities/order.dart';
 import 'package:app/features/sale_list_edit/Domain/entities/order_item.dart';
 import 'package:app/features/sale_list_edit/Presentation/bloc/bloc_order_detail/order_detail_bloc.dart';
@@ -16,32 +17,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:app/core/widgets/jalali_date_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'dart:ui' as ui;
-// import 'package:persian_datetime_picker/src/date/src/jalali/jalali_date.dart' as d_j;
 
-import 'package:shamsi_date/src/jalali/jalali_date.dart' as s_j;
 import 'package:share_plus/share_plus.dart';
 
 const mtableTextStyle = TextStyle(fontSize: 12);
 const ltableTextStyle = TextStyle(fontSize: 12, fontWeight: FontWeight.bold);
-
-String _convertDate(String utcString){
-  if(utcString != "" ){
-    DateTime utcTime = DateTime.parse(utcString).toLocal();
-
-    final jalaliDate = s_j.Jalali.fromDateTime(utcTime);
-
-    return '${jalaliDate.year}/${jalaliDate.month.toString().padLeft(2, '0')}/${jalaliDate.day.toString().padLeft(2, '0')}'
-                     ' - ${utcTime.hour.toString().padLeft(2, '0')}:${utcTime.minute.toString().padLeft(2, '0')}';
-  }
-
-  final date =s_j.Jalali.now();
-
-  return '${date.year}/${date.month.toString().padLeft(2, '0')}/${date.day.toString().padLeft(2, '0')}'
-                     ' - ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
-}
-
-
-
 
 class OrderListWidget extends StatefulWidget {
   const OrderListWidget({super.key});
@@ -71,8 +51,6 @@ class _OrderListWidgetState extends State<OrderListWidget> {
     );
   } 
 }
-
-
 
 class OrderListTileSelect extends StatefulWidget {
   const OrderListTileSelect ({super.key});
@@ -133,7 +111,7 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
  
       
       sl<OrderBloc>().add(GetOrders(_selectedDate??"", enteredPhoneNumKeyword??"", status??"", ""));
-      // if the search field is empty or only contains white-space, we'll display all users
+      // An empty query shows every order.
     } else {
       print("enteredKeyword in secend if $enteredPhoneNumKeyword");
       sl<OrderBloc>().add(GetOrders(_selectedDate??"", enteredPhoneNumKeyword??"", status??"", ""));
@@ -142,8 +120,6 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
 
     }
   }
-
-
 
   Future<void> deleteOrders() async {
      showDialog(
@@ -206,12 +182,12 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
 
   @override
   Widget build(BuildContext context) {
-    double width = MediaQuery.of(context).size.width ;
-    double height = MediaQuery.of(context).size.height ;
+    final double width = MediaQuery.of(context).size.width;
+    final double height = MediaQuery.of(context).size.height;
 
     return Scaffold(
       appBar: AppBar(
-        toolbarHeight: MediaQuery.of(context).size.height*0.1,
+        toolbarHeight: MediaQuery.of(context).size.height * 0.1,
         backgroundColor: Colors.white,
         title: const Text(
           'لیست خرید ها',
@@ -299,7 +275,7 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                   runSpacing: 10,
                   alignment: WrapAlignment.center,
                   children: [
-                    // تاریخ سفارش
+                    // Order date
                     SizedBox(
                       width: fieldWidth,
                       child: TextFormField(
@@ -319,7 +295,7 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                       ),
                     ),
 
-                    // وضعیت خرید
+                    // Purchase status
                     SizedBox(
                       width: fieldWidth,
                       child: DropdownButtonFormField<String>(
@@ -402,7 +378,6 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
               );
             },
           ),
-
 
                         
               
@@ -499,7 +474,7 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                         disabledBackgroundColor: Colors.grey.shade300,
                         disabledForegroundColor: Colors.grey.shade600,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(2), // میشه صفر هم گذاشت
+                          borderRadius: BorderRadius.circular(2),
                         ),
                       ),
                     ),
@@ -507,7 +482,6 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                   Container(
                     height: 0.15*height,
                     width: 0.15*width,
-                    // padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
                     decoration: BoxDecoration(
                       color: Colors.grey.shade100,
                       borderRadius: BorderRadius.circular(2),
@@ -524,7 +498,6 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                       ),
                     ),
                   ),
-                  // const SizedBox(width: 20),
                   SizedBox(
                     child: FilledButton.icon(
                         onPressed: currentPage! < totalPages!
@@ -548,7 +521,7 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
                           disabledBackgroundColor: Colors.grey.shade300,
                           disabledForegroundColor: Colors.grey.shade600,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(2), // میشه صفر هم گذاشت
+                            borderRadius: BorderRadius.circular(2),
                           ),
                         ),
                       ),
@@ -562,7 +535,6 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
     );
   }
 }
-
 
 class ListBuilder extends StatefulWidget {
   ListBuilder({
@@ -584,14 +556,8 @@ class ListBuilder extends StatefulWidget {
   State<ListBuilder> createState() => _ListBuilderState();
 }
 class _ListBuilderState extends State<ListBuilder> {
-  //scroll for more order
-  late ScrollController _scrollController;
+  // Load more orders while scrolling.
   bool isLoading = false;
-  // String? status = sl<PaginationManager>().status ?? 'f';
-  // String? _selectedDate = sl<PaginationManager>().selectedDate;
-  // String? enteredPhoneNumKeyword = sl<PaginationManager>().enteredPhoneNumKeyword;
-
-
 
   static const Map<String, String> statusChoices = {
       'f': 'قسطی',
@@ -615,22 +581,9 @@ class _ListBuilderState extends State<ListBuilder> {
     }
   }
 
-  //scroll for more order
-  // void _onScroll() {
-  //   if (_scrollController.position.pixels >= _scrollController.position.maxScrollExtent - 200) {
-  //     if (!isLoading && sl<PaginationManager>().nextPageUrl != null) {
-  //       isLoading = true;
-  //       sl<OrderBloc>().add(LoadMoreOrders(_foundUsers, sl<PaginationManager>().nextPageUrl!));
-  //     }
-  //   }
-  // }
-
-
   List<OrderEntity> _foundUsers = [];
   @override
   initState() {
-    //scroll for more order
-    // _scrollController = ScrollController()..addListener(_onScroll);
     _foundUsers = widget.rows;
     super.initState();
   }
@@ -705,7 +658,6 @@ class _ListBuilderState extends State<ListBuilder> {
   @override
   Widget build(BuildContext context) {
     double width = MediaQuery.of(context).size.width ;
-    double height = MediaQuery.of(context).size.height ;
     return LayoutBuilder(
       builder: (context, constraints) {
         double rowHeight = constraints.maxHeight;
@@ -713,7 +665,7 @@ class _ListBuilderState extends State<ListBuilder> {
         return Column(
           children: [
             
-            // Header Row
+            // Header row.
             Center(
               child: Container(
                 height: rowHeight*0.15,
@@ -725,7 +677,6 @@ class _ListBuilderState extends State<ListBuilder> {
                       SizedBox(width: rowWidth*0.1,child: const Text('وضعیت خرید ', style: ltableTextStyle,)),
                       SizedBox(width: rowWidth*0.225,child: const Text("تاریخ خرید", style: ltableTextStyle,)),
                       SizedBox(width: rowWidth*0.125,child: const Text('شماره سفارش', style: ltableTextStyle,)),
-                      // SizedBox(width: rowWidth*0.1,child: Text('نوع خرید', style: ltableTextStyle,)),
                       SizedBox(width: rowWidth*0.15,child: const Text('قیمت کل', style: ltableTextStyle,)),
                       SizedBox(width: rowWidth*0.15,child: const Text('مبلغ پرداخت شده', style: ltableTextStyle,)),
                     ],
@@ -733,17 +684,15 @@ class _ListBuilderState extends State<ListBuilder> {
                 ),
               ),
             ),
-            // ListView inside Expanded to handle scrolling
             Expanded(
               child: ListView.builder(
-                // controller: _scrollController,
                 itemCount: _foundUsers.length + (isLoading ? 1 : 0),
                 itemBuilder: (_, int index) {
                   
 
                   OrderEntity row = _foundUsers[index];
 
-                  String shamsiCreate = _convertDate(row.created_at!);
+                  String shamsiCreate = formatJalaliDateTime(row.created_at!);
 
                   return Container(
                     width: width,
@@ -772,7 +721,6 @@ class _ListBuilderState extends State<ListBuilder> {
                             SizedBox(width: rowWidth*0.1 ,child: Text(statusChoices[row.status]??"نامشخص", style: mtableTextStyle,)),
                             SizedBox(width: rowWidth*0.225 ,child: Text(shamsiCreate, style: mtableTextStyle,)),
                             SizedBox(width: rowWidth*0.125 ,child: Text(row.ordercode!, style: mtableTextStyle,)),
-                            // SizedBox(width: rowWidth*0.1 ,child: Text(orderTypes[row.is_online]!, style: ltableTextStyle,)),
                             SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount} هزار تومان ", style: mtableTextStyle,)),
                             SizedBox(width: rowWidth*0.15 ,child: Text("${row.amount_paid} هزار تومان ", style: mtableTextStyle,)),
                           ],
@@ -790,8 +738,7 @@ class _ListBuilderState extends State<ListBuilder> {
   }
 }
 
-
-//order detail dialog
+// Order detail dialog.
 class OrderDetail extends StatefulWidget {
   OrderDetail({super.key,
   required this.row,
@@ -854,8 +801,8 @@ class _OrderDetailState extends State<OrderDetail> {
     amountPaidController = TextEditingController(text: widget.row.amount_paid.toString());
     ordercodeController = TextEditingController(text: widget.row.ordercode);
     
-    String shamsiCreate = _convertDate(widget.row.created_at??"");
-    String shamsiModifie = _convertDate(widget.row.modified_at??"");
+    String shamsiCreate = formatJalaliDateTime(widget.row.created_at??"");
+    String shamsiModifie = formatJalaliDateTime(widget.row.modified_at??"");
 
     createdController = TextEditingController(text: shamsiCreate);
     modifiedController = TextEditingController(text: shamsiModifie);
@@ -889,7 +836,6 @@ class _OrderDetailState extends State<OrderDetail> {
         ),
         onChanged: (value) {
           setState(() {
-            // discountController.text = value;
             amountPaidController.text = value;
           });
           
@@ -932,7 +878,7 @@ class _OrderDetailState extends State<OrderDetail> {
         }
 
     } else if (Platform.isWindows) {
-          // ✅ Windows: Save to desktop
+          // Windows: save to the desktop.
           final directory = await getApplicationDocumentsDirectory();
           final filePath = "${directory.path}/barcode_${DateTime.now().millisecondsSinceEpoch}.png";
           final file = File(filePath);
@@ -958,7 +904,6 @@ class _OrderDetailState extends State<OrderDetail> {
   Widget build(BuildContext context) {
     
     double maxWidth = MediaQuery.of(context).size.width;
-    double maxHeight = MediaQuery.of(context).size.height;
 
     return AlertDialog(
       shape: RoundedRectangleBorder( 
@@ -1070,7 +1015,7 @@ class _OrderDetailState extends State<OrderDetail> {
                                     ],
                                   ),
                                 ),
-                                // تاریخ آخرین ویرایش
+                                // Last modified
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                                   margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -1387,13 +1332,13 @@ class _OrderDetailState extends State<OrderDetail> {
                               ),
                               child: TextField(
                                 controller: addressController,
-                                maxLines: 5, // حداکثر ۵ خط
-                                minLines: 3, // حداقل ۳ خط
+                                maxLines: 5,
+                                minLines: 3,
                                 style: const TextStyle(fontSize: 16, height: 1.5),
                                 decoration: InputDecoration(
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                   labelText:  'آدرس',
-                                  alignLabelWithHint: true, // برای درست قرار گرفتن لیبل در حالت چندخطی
+                                  alignLabelWithHint: true,
                                   labelStyle: TextStyle(color: Colors.grey[600]),
                                   prefixIcon: const Icon(Icons.description_outlined, color: Colors.blueAccent),
                                   border: OutlineInputBorder(
@@ -1431,13 +1376,13 @@ class _OrderDetailState extends State<OrderDetail> {
                               ),
                               child: TextField(
                                 controller: descriptionController,
-                                maxLines: 5, // حداکثر ۵ خط
-                                minLines: 3, // حداقل ۳ خط
+                                maxLines: 5,
+                                minLines: 3,
                                 style: const TextStyle(fontSize: 16, height: 1.5),
                                 decoration: InputDecoration(
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                                   labelText: (widget.row.status == 'o')? 'کد پیگیری پستی' :  'توضیحات سفارش',
-                                  alignLabelWithHint: true, // برای درست قرار گرفتن لیبل در حالت چندخطی
+                                  alignLabelWithHint: true,
                                   labelStyle: TextStyle(color: Colors.grey[600]),
                                   prefixIcon: const Icon(Icons.description_outlined, color: Colors.blueAccent),
                                   border: OutlineInputBorder(
@@ -1547,7 +1492,6 @@ class _OrderDetailState extends State<OrderDetail> {
   }
 }
 
-
 class ListDetailOrderBuilder extends StatefulWidget {
   ListDetailOrderBuilder({
     super.key,
@@ -1565,13 +1509,12 @@ class _ListDetailOrderBuilderState extends State<ListDetailOrderBuilder> {
     return
        LayoutBuilder(
         builder: (context, constraints) {
-          double rowHeight = constraints.maxHeight;
           double rowWidth = constraints.maxWidth;
 
           return SizedBox(
             child: Column(
               children: [
-                // Header
+                // Header row.
                 Container(
                   width: rowWidth,
                   padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
@@ -1630,7 +1573,7 @@ class _ListDetailOrderBuilderState extends State<ListDetailOrderBuilder> {
                   ),
                 ),
 
-                // Rows
+                // Data rows.
                 Container(
                   width: rowWidth,
                   decoration: BoxDecoration(

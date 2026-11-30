@@ -1,4 +1,4 @@
-// import 'dart:ffi';
+import 'package:app/core/config/app_config.dart';
 import 'dart:io';
 import 'dart:math';
 import 'package:app/features/product_list_edit/Data/models/product.dart';
@@ -6,7 +6,6 @@ import 'package:app/features/product_list_edit/Domain/entities/inventory_item.da
 import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
-import 'package:app/features/product_list_edit/Domain/usecase/get_a_product.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/bloc/product_bloc.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/bloc_product_detail/product_detail_bloc.dart';
 import 'package:app/features/product_list_edit/Presentation/bloc/image_entity_product_bloc/image_entity_product_bloc.dart';
@@ -24,7 +23,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-// import 'dart:html' as html;
 
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 
@@ -158,17 +156,8 @@ class _StackImageState extends State<StackImage> {
                   IconButton(
                     icon: const Icon(Icons.delete, color: Colors.red),
                     onPressed: () async {
-                      // print("in product list ${widget.images[_currentIndex].productid}");
                       sl<ImageEntityProductBloc>().add(
                           DeleteImageProducts(widget.images[_currentIndex]));
-                      // final newImages = await sl<GetProductImageUseCase>().call(params: widget.id);
-                      // setState(() {
-                      //   widget.images = newImages;
-                      //   if (_currentIndex >= widget.images.length && widget.images.isNotEmpty) {
-                      //     _currentIndex = 0;
-                      //   }
-                      // });
-                      // widget.onImagesUpdated?.call(newImages);
                     },
                   ),
                   IconButton(
@@ -183,11 +172,6 @@ class _StackImageState extends State<StackImage> {
                         );
                         sl<ImageEntityProductBloc>()
                             .add(SaveImageProducts(newImage));
-                        // final newImages = await sl<GetProductImageUseCase>().call(params: widget.id);
-                        // setState(() {
-                        //   widget.images = newImages;
-                        // });
-                        // widget.onImagesUpdated?.call(newImages);
                       }
                     },
                   ),
@@ -283,7 +267,6 @@ class _CategorySelectorState extends State<CategorySelector> {
 
   Widget buildCategoryList(
       ProductCategoryEntity cat, double width, double height) {
-    // Map<String, dynamic>? temp = cat;
     return SizedBox(
         width: width,
         child: cat.children!.isNotEmpty
@@ -305,14 +288,10 @@ class _CategorySelectorState extends State<CategorySelector> {
                   title: IconButton(
                       icon: Text(cat.name!),
                       onPressed: () => {
-                            // print("selected category in buildcategoryList : ${cat.name!}"),
 
                             categoryController.text = cat.name!,
                             widget.setcategoryname(cat.id!),
                             Navigator.of(context).pop(),
-                            // for (ProductCategoryEntity cat in widget.categories) {
-                            //   print("cats name : ${cat.name!}")
-                            // }
                           }),
                 )));
   }
@@ -381,7 +360,6 @@ class _SingleImageState extends State<SingleImage> {
       final pickedFile = await picker.pickImage(source: ImageSource.gallery);
       if (pickedFile != null) {
         _image = File(pickedFile.path);
-        // print(pickedFile.path);
       }
     } catch (e) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -443,42 +421,15 @@ class _InventoryEntryState extends State<InventoryEntry>
   @override
   bool get wantKeepAlive => true;
 
-  // final colorControllers = [];
-  // final countControllers = [];
-  // final sizeControllers = TextEditingController();
-  // final priceControllers = TextEditingController();
-  // final rawPriceControllers = TextEditingController();
-  // final disControllers = TextEditingController();
-
   @override
   void initState() {
-    // if (widget.current_item!.isNotEmpty){
-    //   sizeControllers.text = widget.current_item![0].size!;
-    //   priceControllers.text = widget.current_item![0].price.toString();
-    //   rawPriceControllers.text = widget.current_item![0].raw_price.toString();
-    //   disControllers.text = widget.current_item![0].discount.toString();
 
-    //   print("sizecontroller : ${sizeControllers}");
-
-    //   for (int i = 0; i < widget.current_item!.length; i++) {
-    //     colorControllers.add(TextEditingController(text: widget.current_item![i].color ?? ''));
-    //     countControllers.add(TextEditingController(text: widget.current_item![i].shop_quantity.toString()));
-    //   }
-    // }
     super.initState();
   }
 
   @override
   void dispose() {
-    // sizeControllers.dispose();
-    // priceControllers.dispose();
-    // rawPriceControllers.dispose();
-    // disControllers.dispose();
 
-    // for (var c in colorControllers) { c.dispose(); }
-    // for (var c in countControllers) { c.dispose(); }
-    // colorControllers.clear();
-    // countControllers.clear();
     super.dispose();
   }
 
@@ -501,8 +452,6 @@ class _InventoryEntryState extends State<InventoryEntry>
                 TextEditingController(text: raw_price.toString()),
             discountControllersBySize: TextEditingController());
         widget.current_item!.add(newItem);
-        // colorControllers.add(TextEditingController());
-        // countControllers.add(TextEditingController(text: newItem.shop_quantity.toString()));
       } else {
         InventoryItemEntity newItem = InventoryItemEntity(
             barcode: '',
@@ -520,8 +469,6 @@ class _InventoryEntryState extends State<InventoryEntry>
                 TextEditingController(text: raw_price.toString()),
             discountControllersBySize: TextEditingController());
         widget.current_item!.add(newItem);
-        // colorControllers.add(TextEditingController());
-        // countControllers.add(TextEditingController(text: newItem.shop_quantity.toString()));
       }
     });
   }
@@ -533,17 +480,12 @@ class _InventoryEntryState extends State<InventoryEntry>
       }
 
       widget.current_item!.removeAt(index);
-      // colorControllers[index].dispose();
-      // countControllers[index].dispose();
-      // colorControllers.removeAt(index);
-      // countControllers.removeAt(index);
     });
   }
 
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    // double screenHeight = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
 
     final mq = MediaQuery.of(context);
@@ -586,11 +528,10 @@ class _InventoryEntryState extends State<InventoryEntry>
                                 children: [
                                   Expanded(
                                     child: TextFormField(
-                                      // key: ValueKey(sizeControllers.text),
                                       decoration: const InputDecoration(
                                           labelText: 'سایز'),
                                       controller: widget.current_item![0]
-                                          .sizeControllersBySize, //_sizeControllersBySize[size]!.text,
+                                          .sizeControllersBySize,
                                       style: const TextStyle(
                                           fontWeight: FontWeight.bold),
                                       onChanged: (val) {
@@ -602,7 +543,6 @@ class _InventoryEntryState extends State<InventoryEntry>
                                           for (var item
                                               in widget.current_item!) {
                                             item.size = val;
-                                            // item.sizeControllersBySize!.text = val;
                                           }
                                         });
                                       },
@@ -615,14 +555,12 @@ class _InventoryEntryState extends State<InventoryEntry>
                               ),
                             ),
 
-                            // ...stocks.asMap().entries.map((entry) {
                             ...widget.current_item!
                                 .asMap()
                                 .entries
                                 .map((entry) {
                               var idx = entry.key;
                               var stock = entry.value;
-                              // var index = list_entry.indexOf(stock);
 
                               return Container(
                                 margin: const EdgeInsets.only(bottom: 20),
@@ -637,21 +575,20 @@ class _InventoryEntryState extends State<InventoryEntry>
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    // رنگ
+                                    // Color
                                     TextFormField(
                                         key: ValueKey(
                                             '${widget.current_item![0].sizeControllersBySize!.text}_${stock.color}'),
                                         decoration: const InputDecoration(
                                             labelText: 'رنگ'),
                                         controller: widget.current_item![idx]
-                                            .colorControllersBySize, //_colorControllersBySize[size]![stocks.indexOf(stock)],
+                                            .colorControllersBySize,
                                         onChanged: (val) {
                                           stock.color = val;
-                                          // widget.current_item![idx].colorControllersBySize!.text;
                                         }),
                                     const SizedBox(height: 12),
 
-                                    // موجودی‌ها
+                                    // Stock
                                     Row(
                                       children: [
                                         const SizedBox(width: 12),
@@ -710,7 +647,7 @@ class _InventoryEntryState extends State<InventoryEntry>
                                                         initialValue: widget
                                                             .current_item![idx]
                                                             .countControllers!
-                                                            .text, //_countControllers[size]![stocks.indexOf(stock)],
+                                                            .text,
                                                         keyboardType:
                                                             const TextInputType
                                                                 .numberWithOptions(
@@ -804,7 +741,6 @@ class _InventoryEntryState extends State<InventoryEntry>
                               children: [
                                 Expanded(
                                   child: TextFormField(
-                                    // key: ValueKey('${size}_${mapSize[size]?[0].rawPriceControllersBySize?.text??""}'),
                                     decoration: const InputDecoration(
                                         labelText: 'قیمت خام'),
                                     controller: widget.current_item![0]
@@ -813,23 +749,18 @@ class _InventoryEntryState extends State<InventoryEntry>
                                         const TextInputType.numberWithOptions(
                                             decimal: true),
                                     onChanged: (value) {
-                                      // setState(() {
-                                      //   final list = mapSize[size]!;
                                       setState(() {
                                         for (var item in widget.current_item!) {
                                           item.raw_price = double.parse(value);
-                                          // item.rawPriceControllersBySize!.text = value;
                                         }
                                       });
 
-                                      // });
                                     },
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: TextFormField(
-                                    // key: ValueKey('${size}_${mapSize[size]?[0].priceControllersBySize?.text?? ""}'),
                                     decoration: const InputDecoration(
                                         labelText: 'قیمت فروش'),
                                     controller: widget.current_item![0]
@@ -838,16 +769,12 @@ class _InventoryEntryState extends State<InventoryEntry>
                                         const TextInputType.numberWithOptions(
                                             decimal: true),
                                     onChanged: (value) {
-                                      // setState(() {
-                                      //   final list = mapSize[size]!;
                                       setState(() {
                                         for (var item in widget.current_item!) {
                                           item.price = double.parse(value);
-                                          // item.priceControllersBySize!.text = value;
                                         }
                                       });
 
-                                      // });
                                     },
                                   ),
                                 ),
@@ -855,7 +782,6 @@ class _InventoryEntryState extends State<InventoryEntry>
                             ),
                             const SizedBox(height: 12),
                             TextFormField(
-                              // key: ValueKey('${size}_${mapSize[size]?[0].discountControllersBySize?.text??""}'),
                               decoration:
                                   const InputDecoration(labelText: 'تخفیف'),
                               controller: widget
@@ -888,7 +814,6 @@ class _AddProductDialogState extends State<AddProductDialog> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController descriptionController = TextEditingController();
   final TextEditingController datejoinedController = TextEditingController();
-  // List<InventoryItemEntity>? entries;
   int? selected_category;
   String? status = 'p';
   File? image = null;
@@ -923,14 +848,12 @@ class _AddProductDialogState extends State<AddProductDialog> {
         String.fromCharCodes(Iterable.generate(
             length, (_) => _chars.codeUnitAt(_rnd.nextInt(_chars.length))));
 
-    // double screenHeight = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
 
     DateTime fullDateTime = DateTime.now();
     datejoinedController.text =
         DateFormat('yyyy-MM-dd HH:mm').format(fullDateTime);
 
-    final media = MediaQuery.of(context);
     return AlertDialog(
       backgroundColor: Colors.blue[50],
       title: const Text('اضافه کردن محصول'),
@@ -1014,11 +937,6 @@ class _AddProductDialogState extends State<AddProductDialog> {
                                     const SizedBox(height: 16),
                                     _buildTextField(descriptionController,
                                         'توضیحات', TextInputType.multiline),
-                                    // InventoryEntry(
-                                    //   entries_change : (List<InventoryItemEntity> ent) => {setState(() {
-                                    //     entries = ent;
-                                    //   })}, delete_entry: (int id) => print(id),
-                                    //   current_item: [],),
                                   ],
                                 ),
                               ),
@@ -1051,13 +969,8 @@ class _AddProductDialogState extends State<AddProductDialog> {
               category: selected_category,
             );
 
-            // sl<ProductBloc>().add(SaveProducts(newproduct, entries??[]));
             sl<ProductBloc>().add(SaveProducts(newproduct));
-            // setState(() {
-            //   _selected.add(false);
-            // });
 
-            // print(image);
             setState(() {
               Navigator.of(context).pop();
             });
@@ -1119,21 +1032,18 @@ class _QrCodeShowState extends State<QrCodeShow> {
             });
           }
         } else if (Platform.isWindows) {
-          // ✅ Windows: Save to desktop
+          // Windows: save to the desktop.
           final directory = await getApplicationDocumentsDirectory();
           final filePath =
               "${directory.path}/barcode_${DateTime.now().millisecondsSinceEpoch}.png";
           final file = File(filePath);
           await file.writeAsBytes(pngBytes);
-          // print("Saved to Windows path: $filePath");
         } else {
-          // print("This platform is not supported yet.");
         }
       } else {
         await Share.shareXFiles([XFile(file.path)], text: 'بارکد من');
       }
     } catch (e) {
-      // print("ERROR: $e");
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text("خطا: $e")),
       );
@@ -1142,7 +1052,6 @@ class _QrCodeShowState extends State<QrCodeShow> {
 
   @override
   Widget build(BuildContext context) {
-    // double screenHeight = MediaQuery.of(context).size.height;
     double screenWidth = MediaQuery.of(context).size.width;
     final bool isMobile = MediaQuery.of(context).size.width < 1000;
 
@@ -1163,7 +1072,6 @@ class _QrCodeShowState extends State<QrCodeShow> {
           onChanged: (val) {
             setState(() {
               selectedEntry = val;
-              // print("selectedEntry!.barcode : ${selectedEntry!.barcode}");
             });
           },
         ),
@@ -1228,10 +1136,6 @@ class _QrCodeShowState extends State<QrCodeShow> {
                                       fontWeight: FontWeight.w600),
                                 ),
                               ),
-                              // SizedBox(width: screenWidth.clamp(100, 1200) * 0.15, child: Text(
-                              //   "قیمت : ${selectedEntry!.price} هزار تومان",
-                              //   style:  TextStyle(fontSize: normalFontSize, fontWeight: FontWeight.w600),
-                              // )),
                             ],
                           ),
                         ),
@@ -1250,7 +1154,6 @@ class _QrCodeShowState extends State<QrCodeShow> {
             ElevatedButton.icon(
               onPressed: () =>
                   _captureAndShareOrSave(saveToGallery: true, qrKey: _qrKey),
-              // onPressed: () =>  _captureAndShareOrSave(saveToGallery: true, qrKey: _qrKey, context: context,),
               icon: const Icon(Icons.save_alt),
               label: const Text("ذخیره"),
             ),
@@ -1258,7 +1161,6 @@ class _QrCodeShowState extends State<QrCodeShow> {
             ElevatedButton.icon(
               onPressed: () =>
                   _captureAndShareOrSave(saveToGallery: false, qrKey: _qrKey),
-              // onPressed: () => _captureAndShareOrSave(saveToGallery: false, qrKey: _qrKey, context: context,),
               icon: const Icon(Icons.share),
               label: const Text("اشتراک"),
             ),
@@ -1284,7 +1186,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
   late final ImageEntityProductBloc imageEntityBloc;
   List<ProductImageEntity> productimages = [];
   List<InventoryItemEntity>? entries;
-  // List<InventoryItemEntity> new_entries = [];
   List<InventoryItemEntity> filtered_entries = [];
   String detail_of_product = "";
 
@@ -1292,7 +1193,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
   late TextEditingController descriptionController;
   File? image;
   int? selected_category;
-  // bool flag_reload = false;
 
   Map<String, List<dynamic>> mapSize = {};
   List<int> deleted_entry = [];
@@ -1376,23 +1276,15 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
               content: SizedBox(
                 width: double.maxFinite,
                 child: BlocConsumer<ImageEntityProductBloc, ImageProductsState>(
-                    // buildWhen: (p, c) => c is ImageProductsDone,
                     bloc: imageEntityBloc,
                     listener: (ctx, state) {
                       if (state is ImageProductsDone) {
                         productimages = state.images;
                         entries = state.entries;
 
-                        // for (var item in entries!){
-                        //   if (!sizes.contains(item.size)){
-                        //     sizes.add(item.size!);
-                        //   }
-                        // }
-
                         setState(() {
                           entries = state.entries;
                           productimages = state.images;
-                          // _initialized = true;
                         });
                         if (entries != null) {
                           for (int i = 0; i < entries!.length; i++) {
@@ -1448,15 +1340,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
 
                         print("filtered_entries = ${filtered_entries}");
 
-                        // detail_of_product="";
-                        // total_amount=0;
-                        // if(entries != null){
-                        //   for (int i = 0; i < entries!.length; i++){
-                        //     total_amount += entries![i].shop_quantity!;
-                        //     detail_of_product += "رنگ : ${entries![i].color} " " / سایز : ${entries![i].size} " " / قیمت : ${entries![i].price} " " / موجودی : ${entries![i].shop_quantity} عدد \n";
-                        //   }
-                        //   detail_of_product += "موجودی کل : ${total_amount}";
-                        // }
                         _initialized = true;
                       }
 
@@ -1704,7 +1587,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                       }).toList(),
                                                       onChanged: (newValue) {
                                                         setState(() {
-                                                          // flag_reload = false;
                                                           size = newValue;
                                                           _initialized = false;
 
@@ -1715,7 +1597,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                                     barcode: "",
                                                                     size:
                                                                         "سایز جدید"));
-                                                            // size = "size";
                                                             size = null;
                                                             _initialized =
                                                                 false;
@@ -1743,11 +1624,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                                                         child:
                                                             CircularProgressIndicator())
                                                     : InventoryEntry(
-                                                        // sharedMap: mapSize,
-                                                        // delete_entry: (int id) => deleted_entry.add(id),
-                                                        // msg: size == "اضافه کردن محصول" ? "add" : "",
-                                                        // key: ValueKey(DateTime.now().millisecondsSinceEpoch),
-                                                        // key: ValueKey(size),
                                                         deleted_entry:
                                                             deleted_entry,
                                                         current_item:
@@ -1785,8 +1661,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                         borderRadius: BorderRadius.circular(10)),
                   ),
                   onPressed: () async {
-                    // filtered_entries = mapSize.values.expand((e) => e).cast<InventoryItemEntity>().toList();
-                    // flag_reload = false;
                     _initialized = false;
                     size = null;
                     print("new_entries : ${filtered_entries}");
@@ -1818,7 +1692,6 @@ class _ChangeProductDialogState extends State<ChangeProductDialog> {
                       category: selected_category ?? widget.row!.category,
                     );
                     sl<ProductDetailBloc>().add(UpdateProduct(newproduct));
-                    // Navigator.of(context).pop();
                   },
                 ),
               ],
@@ -1837,8 +1710,6 @@ class ProductListWidget extends StatefulWidget {
 class _ProductListWidgetState extends State<ProductListWidget> {
   @override
   Widget build(BuildContext context) {
-    // double screenHeight = MediaQuery.of(context).size.height;
-    // double screenWidth = MediaQuery.of(context).size.width;
 
     return BlocProvider<ProductBloc>.value(
         value: sl<ProductBloc>()..add(const GetProducts("", "")),
@@ -1846,7 +1717,6 @@ class _ProductListWidgetState extends State<ProductListWidget> {
           decoration: BoxDecoration(
             color: Colors.white,
           ),
-          // margin: EdgeInsets.fromLTRB(screenWidth*0.05, screenHeight*0.05, screenWidth*0.05, screenHeight*0.05),
 
           child: ListTileSelectExample(),
         ));
@@ -1871,11 +1741,10 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
   bool _selectAll = false;
 
   int? currentPage = 1;
-  int? totalPages = 0; //(sl<ProductManager>().count??1 / 50).ceil();
+  int? totalPages = 0;
 
   String? searchText = "";
   String? selected_category;
-  //for category in buildCategoryList function
 
   TextEditingController? barcodecontroller;
   late MobileScannerController scannerController;
@@ -1929,17 +1798,15 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
         false;
   }
 
-  // This function is called whenever the text field changes
+  // Rebuilds the search results whenever the query changes.
   void _runFilter(String enteredKeyword) {
     if (enteredKeyword == "" || enteredKeyword.isEmpty) {
-      // print("enteredKeyword $enteredKeyword");
       sl<ProductManager>().subject = "";
       currentPage = 1;
 
       sl<ProductBloc>().add(GetProducts("", ""));
-      // if the search field is empty or only contains white-space, we'll display all users
+      // An empty query shows every product.
     } else {
-      // print("enteredKeyword in secend if $enteredKeyword");
       sl<ProductManager>().subject = enteredKeyword;
       sl<ProductBloc>().add(GetProducts(enteredKeyword, ""));
 
@@ -1959,9 +1826,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
       builder: (BuildContext context) {
         bool loading = false;
 
-        // WidgetsBinding.instance.addPostFrameCallback((_) {
-        //   scannerController.start();
-        // });
         return StatefulBuilder(builder: (context, setStateDialog) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             scannerController.start();
@@ -1997,7 +1861,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                             : Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  // 🧾 Title
+                                  // Title
                                   const Row(
                                     children: [
                                       Icon(Icons.qr_code_scanner_rounded,
@@ -2015,7 +1879,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                                   ),
                                   const SizedBox(height: 16),
 
-                                  // 🧩 Barcode Input
+                                  // Barcode input
                                   TextField(
                                     controller: barcodecontroller,
                                     decoration: InputDecoration(
@@ -2048,7 +1912,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
 
                                   const SizedBox(height: 20),
 
-                                  // 📷 Scanner Box
+                                  // Scanner
                                   AnimatedContainer(
                                     duration: const Duration(milliseconds: 300),
                                     height: 260,
@@ -2166,9 +2030,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                                               name = "";
                                             }
 
-                                            // final GetAProductUseCase _getAProductUseCasee = sl<GetAProductUseCase>();
-                                            // final product = await _getAProductUseCasee(params: item.name);
-
                                             setStateDialog(() {
                                               loading = false;
                                             });
@@ -2249,7 +2110,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                     icon: const Icon(Icons.close),
                     onPressed: () {
                       setState(() {
-                        // print("clear aLL of element");
                         _selectedproductid.clear();
                         isSelectionMode = false;
                       });
@@ -2292,7 +2152,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                   ),
                   color: Colors.red,
                   onPressed: () async {
-                    // print("productid : ${_selectedproductid}");
                     bool confirmed = await showConfirmationDialog(context);
                     if (confirmed) {
                       sl<ProductBloc>().add(DeleteProducts(_selectedproductid));
@@ -2324,9 +2183,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                           for (int i = 0; i < listLength; i++) {
                             _selectedproductid.add(rows[i].id!);
                           }
-                          // print("productid : ${_selectedproductid}");
                         } else {
-                          // print("clear aLL of element");
                           _selectedproductid.clear();
                         }
                       });
@@ -2339,7 +2196,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
 
   _buildbody() {
     final width = MediaQuery.of(context).size.width * 0.3;
-    // print("sl<ProductManager>().count : ${sl<ProductManager>().count} / floor :  ${((sl<ProductManager>().count??1) / 10).ceil()}");
     return Column(
       children: [
         Center(
@@ -2411,20 +2267,15 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
           child: BlocListener<ProductBloc, ProductState>(
               listener: (context, state) {
             if (state is ProductsDone) {
-              // print("bloc listener ... ");
               setState(() {
                 totalPages = ((sl<ProductManager>().count ?? 1) / 50).ceil();
               });
             }
           }, child: BlocBuilder<ProductBloc, ProductState>(builder: (_, state) {
-            // print("the state is rebuilding widget! ");
             if (state is ProductsLoading) {
-              // print("bloc builder account loading... ");
               return const Center(child: CircularProgressIndicator());
             } else if (state is ProductsDone) {
-              // print("bloc builder product done... ");
 
-              // images = state.images!;
               rows = state.products;
               categories = state.categories;
               listLength = state.products.length;
@@ -2442,7 +2293,6 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                     child: GridBuilder(
                       key: ObjectKey(rows),
                       categories: categories,
-                      // productimages:images,
                       rows: rows,
                       isSelectionMode: isSelectionMode,
                       selectedList: _selected,
@@ -2481,7 +2331,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                 disabledBackgroundColor: Colors.grey.shade300,
                 disabledForegroundColor: Colors.grey.shade600,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8), // میشه صفر هم گذاشت
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
@@ -2522,7 +2372,7 @@ class ListTileSelectExampleState extends State<ListTileSelectExample> {
                 disabledBackgroundColor: Colors.grey.shade300,
                 disabledForegroundColor: Colors.grey.shade600,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8), // میشه صفر هم گذاشت
+                  borderRadius: BorderRadius.circular(8),
                 ),
               ),
             ),
@@ -2540,14 +2390,12 @@ class GridBuilder extends StatefulWidget {
     required this.isSelectionMode,
     required this.onSelectionChange,
     required this.rows,
-    // required this.productimages,
     required this.categories,
     required this.selectedProductid,
   });
   late List<ProductCategoryEntity> categories;
   late List<int> selectedProductid;
   late List<ProductEntity> rows;
-  // late List<ProductImageEntity> productimages;
   final bool isSelectionMode;
   final ValueChanged<bool>? onSelectionChange;
   final List<bool> selectedList;
@@ -2557,7 +2405,6 @@ class GridBuilder extends StatefulWidget {
 }
 
 class GridBuilderState extends State<GridBuilder> {
-  late ScrollController _scrollController;
   bool isLoading = false;
 
   static const Map<String, String> statusChoices = {
@@ -2589,7 +2436,6 @@ class GridBuilderState extends State<GridBuilder> {
   List<ProductEntity> _foundUsers = [];
   @override
   initState() {
-    // _scrollController = ScrollController()..addListener(_onScroll);
     _foundUsers = widget.rows;
 
     super.initState();
@@ -2624,8 +2470,6 @@ class GridBuilderState extends State<GridBuilder> {
     }
 
     return LayoutBuilder(builder: (context, constraints) {
-      // double rowHeight = constraints.maxHeight;
-      // double rowWidth = constraints.maxWidth;
 
       return Column(
         children: [
@@ -2635,22 +2479,12 @@ class GridBuilderState extends State<GridBuilder> {
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                     crossAxisCount: size),
                 itemBuilder: (_, int index) {
-                  //print("sl<AccountManager>().nextPageUrl : ${sl<AccountManager>().nextPageUrl}");
-                  //print("${index} / ${_foundUsers.length}, $isLoading");
-                  // if (index == _foundUsers.length) {
-                  //   print("load more ...");
-                  //   if (sl<ProductManager>().nextPageUrl == null) return const SizedBox();
-                  //   isLoading = false;
-                  //   return const Center(child: CircularProgressIndicator());
-
-                  // }
 
                   ProductEntity row = _foundUsers[index];
 
                   return Container(
                     decoration: BoxDecoration(),
                     height: height,
-                    //padding: EdgeInsets.fromLTRB(0, 10,0, 10),
                     child: InkWell(
                       onTap: () => _handleTap(index, row.id!),
                       onLongPress: () {
@@ -2669,7 +2503,6 @@ class GridBuilderState extends State<GridBuilder> {
                             double rowWidth = constraints.maxWidth;
                             return Container(
                                 padding: EdgeInsets.all(rowHeight * 0.08),
-                                //height: rowHeight * 2,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
                                   border: Border.all(
@@ -2682,7 +2515,7 @@ class GridBuilderState extends State<GridBuilder> {
                                   defaultVerticalAlignment:
                                       TableCellVerticalAlignment.middle,
                                   children: <TableRow>[
-                                    // 📸 تصویر محصول
+                                    // Product image
                                     TableRow(
                                       children: <Widget>[
                                         TableCell(

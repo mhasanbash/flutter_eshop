@@ -11,7 +11,6 @@ sealed class OrderDetailEvent extends Equatable {
   List<Object?> get props => [ordercode];
 }
 
-
 class GetOrder extends OrderDetailEvent {
   const GetOrder(String ordercode) : super(ordercode : ordercode);
 }
@@ -23,5 +22,4 @@ class AddOrderDeatil extends OrderDetailEvent {
 class UpdateOrderDeatil extends OrderDetailEvent {
   const UpdateOrderDeatil(OrderEntity order,) : super(order : order);
 }
-
 

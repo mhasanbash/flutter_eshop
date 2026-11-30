@@ -1,14 +1,12 @@
 import 'package:dio/dio.dart';
-import 'package:app/functions/token_function.dart';
+import 'package:app/core/network/token_store.dart';
 
 Future<bool>? _refreshInFlight;
 
 /// Configures the single Dio instance used by every API service.
 ///
-/// All repositories share one Dio. Configuring it exactly once (instead of
-/// appending an interceptor for every request, which is what the old code did)
-/// keeps requests fast and avoids stacking hundreds of interceptors during a
-/// long shift.
+/// All repositories share one Dio, so the auth interceptor is installed once
+/// instead of being appended for every request.
 void configureApiClient(Dio dio, {required String Function() baseUrl}) {
   dio.interceptors.clear();
 

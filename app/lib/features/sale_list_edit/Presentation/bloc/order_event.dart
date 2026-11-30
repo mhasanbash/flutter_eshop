@@ -19,7 +19,6 @@ sealed class OrderEvent extends Equatable {
   List<Object?> get props => [barcode ,order, item_list];
 }
 
-
 class GetOrders extends OrderEvent {
   const GetOrders(String date, String phoneNumber, String? status, String page) : super(date : date, phoneNumber:phoneNumber, status:status, page: page);
 }
@@ -43,8 +42,4 @@ class ChangeItem extends OrderEvent {
 class DeleteOrders extends OrderEvent {
   const DeleteOrders(List<int> ids, String date, String phoneNumber, String status) : super(ids : ids, date : date, phoneNumber: phoneNumber, status: status);  
 }
-
-// class LoadMoreOrders extends OrderEvent {
-//   const LoadMoreOrders(List<OrderEntity> prevs ,String nextPageUrl) : super(prevs:prevs ,nextPageUrl : nextPageUrl);  
-// }
 

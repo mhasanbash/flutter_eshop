@@ -1,8 +1,6 @@
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:floor/floor.dart';
 
-
-
 @Entity(tableName: 'account', primaryKeys: ['id'])
 class AccountModel extends AccountEntitiy {
   AccountModel({

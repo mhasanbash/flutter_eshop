@@ -1,9 +1,7 @@
-import 'package:app/core/resources/data_statet.dart';
 import 'package:app/features/account_list_edit/Data/models/account.dart';
 import 'package:app/features/account_list_edit/Domain/entities/account.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/delete_account_db.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/get_account.dart';
-import 'package:app/features/account_list_edit/Domain/usecase/get_reference.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/add_account.dart';
 import 'package:app/features/account_list_edit/Domain/usecase/update_account.dart';
 import 'package:app/injection_container.dart';
@@ -31,7 +29,6 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
       on <UpdateAccounts> (onUpdateaccount);
       on <LoadMoreAccounts> (onLoadMoreAccounts);
     }
-
 
   Future<void> ongetAccount(GetAccounts event, Emitter<AccountState> emit) async {
     
@@ -100,7 +97,6 @@ class AccountBloc extends Bloc<AccountEvent, AccountState> {
 
       final list_order = await _getAccountUseCase(params: parameters);
       emit(const AccountsLoading());
-      //emit inventory item ...
       event.prevs!.addAll(list_order);
       print("event.prevs : ${event.prevs}");
       

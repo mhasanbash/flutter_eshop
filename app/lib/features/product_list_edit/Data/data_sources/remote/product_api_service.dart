@@ -16,7 +16,6 @@ String generateRandomNumberString(int length) {
   return result;
 }
 
-
 class ProductApiService {
   
   String? accessToken;
@@ -25,43 +24,13 @@ class ProductApiService {
   // Authorization, base URL and token refresh are configured once for the
   // shared Dio instance in `initializeDependencies`.
   ProductApiService(this.api);
-  // ProductApiService(this.api);
 
-  // Future<void> addTokenToRequest() async {
-  //   accessToken = await getAccessToken();
-
-  //   api.interceptors.add(
-  //     InterceptorsWrapper(
-  //       onRequest: (options, handler) {
-  //         // Add the access token to the request header
-  //         if (!options.path.contains('http')) {
-  //           options.path = '$baseURL${options.path}';
-  //         }
-  //         options.headers['Authorization'] = 'JWT $accessToken';
-  //         return handler.next(options);
-  //       },
-  //       onError: (DioException e, handler) async {
-  //         if (e.response?.statusCode == 401) {
-  //           // If a 401 response is received, refresh the access token
             
-  //           await refreshToken();
-  //           accessToken = await getAccessToken();
-  //           print('new access token : $accessToken');
-  //           // Update the request header with the new access token
-  //           e.requestOptions.headers['Authorization'] = 'JWT $accessToken';
 
-  //           // Repeat the request with the updated header
   //           return handler.resolve(await api.fetch(e.requestOptions));
-  //         }
   //         return handler.next(e);
-  //       },
-  //     ),
-  //   );
-  // }
-
 
   Future<List<ProductModel>> getProductsRequest(List<String> params) async {
-    // await addTokenToRequest();
     try {
       final response;
       
@@ -69,7 +38,6 @@ class ProductApiService {
         response = await api.get('/store/products/', queryParameters: {'search': params[0]});
       }
       else{
-        //page=2
         String finalUrl = "/store/products/?page=${params[1]}";
         response = await api.get(finalUrl, queryParameters: {'search': params[0]});
 
@@ -78,18 +46,15 @@ class ProductApiService {
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data["results"];
-        // print('data : $response.data');
 
         sl<ProductManager>().nextPageUrl = response.data["next"];
         sl<ProductManager>().count = response.data["count"];
 
-        // print("data success fully get it from /store/products/");
         return (data.map((json) => ProductModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load product');
       }
     } catch (e) {
-      // print('Error fetching product: $e');
       rethrow;
     }
   }
@@ -178,15 +143,12 @@ class ProductApiService {
     return fallback;
   }
 
-
   Future<List<ProductImageModel>> getProductImagesRequest(int product_id) async {
-    // await addTokenToRequest();
     try {
       final response = await api.get('/store/products/images/$product_id');
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        // print("data success fully get it from /store/products/images/");
         return (data.map((json) => ProductImageModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load product');
@@ -198,8 +160,6 @@ class ProductApiService {
   }
 
   Future<void> addProductImageRequest(ProductImageModel img) async {
-    // await addTokenToRequest();
-    // print("img.imageurl : ${img.imageurl}");
     try {
       FormData formData = FormData.fromMap({
         'product': img.productid,
@@ -215,7 +175,6 @@ class ProductApiService {
       );
 
       if (response.statusCode == 201) {
-        // print(response.data.toString());
       } else {
         print("Failed to update server at /store/products/images/upload");
       }
@@ -225,12 +184,10 @@ class ProductApiService {
   }
 
   Future<void> deleteProductImageRequest(int id) async {
-    // await addTokenToRequest();
     try {
       final response = await api.post('/store/products/images/delete', data: {'image_id': id});
 
       if (response.statusCode == 201) {
-      // print(response.data.toString());
       } else {
         print("faild to update server in /store/products/images/delete");
       }
@@ -239,16 +196,12 @@ class ProductApiService {
     }
   }
 
-
   Future<List<ProductCategoryModel>> getCategoriesRequest() async {
-    // await addTokenToRequest();
     try {
       final response = await api.get('/store/category/');
 
-
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        // print("data success fully get it from /store/category/");
         return (data.map((json) => ProductCategoryModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load categories');
@@ -263,12 +216,10 @@ class ProductApiService {
   /// batch save can be retried without creating duplicate variants.
   Future<InventoryItemModel?> addInvetoryItemRequest(InventoryItemModel item) async{
     try {
-      // print(item.barcode);
       FormData formData = FormData.fromMap({
         "product": item.product,
         "color": item.color,
         "size": item.size,
-        // "eshop_quantity": item.eshop_quantity,
         "shop_quantity": item.shop_quantity,
         "barcode": item.barcode,
         "price" : item.price, 
@@ -299,15 +250,12 @@ class ProductApiService {
   }
 
   Future<void> updateInvetoryItemRequest(InventoryItemModel item) async{
-    // await addTokenToRequest();
 
     try {
-      // print(item.barcode);
       
       FormData formData = FormData.fromMap({
         "color": item.color,
         "size": item.size,
-        // "eshop_quantity": item.eshop_quantity,
         "shop_quantity": item.shop_quantity,
         "price": item.price,
         "raw_price": item.raw_price,
@@ -338,12 +286,10 @@ class ProductApiService {
   }
 
   Future<void> deleteInventoryItemRequest(int id) async {
-    // await addTokenToRequest();
     try {
       final response = await api.post('/store/inventoryitem/delete', data: {'entry_id': id});
 
       if (response.statusCode == 201) {
-      // print(response.data.toString());
       } else {
         print("faild to update server in /store/inventoryitem/delete/${id}");
       }
@@ -353,13 +299,11 @@ class ProductApiService {
   }
 
   Future<ProductModel> getProductRequest(String name) async {
-    // await addTokenToRequest();
     try {
       final response = await api.get('/store/products/detail/$name');
 
       if (response.statusCode == 200) {
         final data = response.data;
-        // print("data success fully get it from /store/products/detail/$name");
         return (ProductModel.fromJson(data));
       } else {
         throw Exception('Failed to load product');
@@ -371,13 +315,11 @@ class ProductApiService {
   }
 
   Future<List<InventoryItemModel>> getProductInventoryItemRequest(int productid) async {
-    // await addTokenToRequest();
     try {
       final response = await api.get('/store/inventoryitem/$productid');
 
       if (response.statusCode == 200) {
         final List<dynamic> data = response.data;
-        // print("data success fully get it from /store/inventoryitem/...");
         return (data.map((json) => InventoryItemModel.fromJson(json)).toList());
       } else {
         throw Exception('Failed to load inventory product');
@@ -389,12 +331,10 @@ class ProductApiService {
   }
 
   Future<void> deleteProdcutRequest(List<int> ids) async {
-    // await addTokenToRequest();
     try {
       final response = await api.post('/store/products/delete', data: {'ids': ids});
 
       if (response.statusCode == 201) {
-      // print(response.data.toString());
       } else {
         print("faild to update server in /store/product/delete/");
       }

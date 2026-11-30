@@ -92,8 +92,6 @@ class _ReportChart extends State<ReportChart> {
   }
 }
 
-
-
 class ListReportChart extends StatefulWidget {
   final SalesReportEntity? report;
   final String? type;
@@ -155,7 +153,6 @@ class _ListReportChartState extends State<ListReportChart> {
                             },
                           )
 
-
                           ),
                           leftTitles: const AxisTitles(
                             axisNameWidget: Text('مبلغ'),
@@ -187,7 +184,7 @@ class _ListReportChartState extends State<ListReportChart> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  // 🔽 آمار فروش
+                  // Sales statistics
                   Text("💰 مجموع فروش: ${widget.report!.totalAmount ?? 0} تومان"),
                   Text("🧾 مجموع خام: ${widget.report!.totalAmountRaw ?? 0} تومان"),
                   Text("✅ پرداخت شده: ${widget.report!.totalAmountPaid ?? 0} تومان"),
@@ -203,3 +200,15 @@ class _ListReportChartState extends State<ListReportChart> {
   }
 }
 
+/// Sales chart screen wired to the shared [SaleBloc].
+class SalesChartPage extends StatelessWidget {
+  const SalesChartPage({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: sl<SaleBloc>()..add(GetSaleReport('day')),
+      child: ReportChart(),
+    );
+  }
+}

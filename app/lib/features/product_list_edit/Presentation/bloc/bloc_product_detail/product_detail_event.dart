@@ -11,7 +11,6 @@ sealed class ProductDetailEvent extends Equatable {
   List<Object?> get props => [product, id];
 }
 
-
 class GetProduct extends ProductDetailEvent {
   const GetProduct(String subject) : super(subject: subject); 
 }
@@ -19,6 +18,4 @@ class GetProduct extends ProductDetailEvent {
 class UpdateProduct extends ProductDetailEvent {
   const UpdateProduct(ProductEntity product) : super(product : product);
 }
-
-
 

@@ -57,6 +57,3 @@ class ErrorState extends OrderState {
   const ErrorState(this.message);
 }
 
-
-
-

@@ -3,7 +3,6 @@ import 'package:app/features/sale_list_edit/Domain/entities/order.dart';
 import 'package:app/features/sale_list_edit/Domain/entities/order_item.dart';
 
 abstract class OrderRepository{
-  // api servies
   Future<dynamic> addOrder(OrderEntity neword);
 
   Future<dynamic> updateOrder(OrderEntity ord);

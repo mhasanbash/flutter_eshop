@@ -89,8 +89,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
       next = Jalali(_year, _month + 1, 1);
     }
     final difference = next.toDateTime().difference(
-          Jalali(_year, _month, 1).toDateTime(),
-        );
+      Jalali(_year, _month, 1).toDateTime(),
+    );
     return (difference.inHours / 24).round();
   }
 
@@ -128,7 +128,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
 
     for (var day = 1; day <= _daysInMonth; day++) {
       final enabled = _isWithinBounds(_year, _month, day);
-      final isSelected = _selected.year == _year &&
+      final isSelected =
+          _selected.year == _year &&
           _selected.month == _month &&
           _selected.day == day;
       final isToday =
@@ -268,11 +269,8 @@ class _JalaliDatePickerDialogState extends State<_JalaliDatePickerDialog> {
               Row(
                 children: [
                   TextButton.icon(
-                    onPressed: _isWithinBounds(
-                      today.year,
-                      today.month,
-                      today.day,
-                    )
+                    onPressed:
+                        _isWithinBounds(today.year, today.month, today.day)
                         ? () => Navigator.of(context).pop(today)
                         : null,
                     icon: const Icon(Icons.today, size: 18),

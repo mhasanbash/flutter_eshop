@@ -4,13 +4,10 @@ import 'package:app/features/product_list_edit/Domain/entities/product_category.
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 
 abstract class ProductRepository{
-  // api servies
   Future<List<ProductEntity>> getProducts(List<String> params);
 
   /// Returns the created product so its variants can be attached.
   Future<ProductEntity?> addProduct(ProductEntity product);
-
-  // Future<void> deleteProductDatabase(int id);
 
   Future<void> updateProduct(ProductEntity product); 
 

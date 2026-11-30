@@ -12,7 +12,6 @@ class SalesReportEntity {
   double? totalAmount;
   double? totalAmountRaw;
   double? totalAmountPaid;
-  //value of hole products:
   double? sumRawPriceItems;
   double? sumPriceItems;
   List<SalesEntryEntity>? reportList;

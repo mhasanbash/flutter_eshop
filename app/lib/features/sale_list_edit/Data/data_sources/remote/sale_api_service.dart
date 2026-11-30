@@ -1,37 +1,18 @@
-import 'dart:convert';
 
 import 'package:app/features/sale_list_edit/Data/models/order.dart';
 import 'package:app/features/sale_list_edit/Data/models/order_item.dart';
 import 'package:app/features/product_list_edit/Data/models/inventory_item.dart';
 import 'package:app/features/product_list_edit/Data/models/product.dart';
 import 'package:app/features/sale_list_edit/Data/models/sale_metric.dart';
-import 'package:app/functions/token_function.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
 
 class OrderApiService {
-  String? accessToken;
   final Dio api;
 
-  // The authentication interceptor is configured once for the shared Dio
-  // instance (see core/network/api_client.dart).
+  /// Auth is handled by the shared Dio interceptor
+  /// (see core/network/api_client.dart).
   OrderApiService(this.api);
-
-  Future<bool> refreshToken() async {
-    final refresh = await getRefreshToken();
-    final response = await api
-        .post('/auth/jwt/refresh/', data: {'refresh': refresh});
-
-    if (response.statusCode == 200) {
-      final data = response.data is String
-          ? jsonDecode(response.data as String)
-          : response.data;
-      await saveAccessToken(data['access'].toString());
-      return true;
-    }
-    accessToken = null;
-    return false;
-  }
 
   String _message(dynamic data, String fallback) {
     if (data is Map) {
