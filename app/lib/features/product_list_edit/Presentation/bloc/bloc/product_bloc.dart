@@ -38,6 +38,10 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
   
 
   Future<void> ongetProduct(GetProducts event, Emitter<ProductState> emit) async {
+    emit(
+        const ProductsLoading()
+    );
+    
     List<String> parameters = [event.subject!, event.page??""];
 
     late List<ProductCategoryEntity> categories;
@@ -46,10 +50,8 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     late List<ProductEntity> dataState;
     dataState = await _getProductUseCase(params: parameters);
     
-    emit(
-        const ProductsLoading()
-    );
-    await Future<void>.delayed(const Duration(seconds: 1));
+    
+    // await Future<void>.delayed(const Duration(seconds: 1));
     emit(
         ProductsDone(dataState, categories, [], [])
     );
@@ -70,12 +72,12 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
       const ProductsLoading()
     );
     // print("wait for 1 sec adding account ...");
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    // await Future<void>.delayed(const Duration(milliseconds: 500));
 
     late List<ProductCategoryEntity> categories;
     categories = await _getCategoriesUseCase();
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    // await Future<void>.delayed(const Duration(milliseconds: 500));
     final dataState = await _getProductUseCase(params: ["",""]);
     
     // print("getting account done");
@@ -97,7 +99,7 @@ class ProductBloc extends Bloc<ProductEvent, ProductState> {
     categories = await _getCategoriesUseCase();
 
 
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    // await Future<void>.delayed(const Duration(milliseconds: 500));
     final dataState = await _getProductUseCase(params: ["",""]);
     
     // print("getting account done");

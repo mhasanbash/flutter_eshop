@@ -32,9 +32,9 @@ class InventoryItemModel extends InventoryItemEntity{
       size: json['size'] ?? '', 
       barcode: json['barcode'] ?? '',
       shop_quantity: json['shop_quantity'] ??0,
-      raw_price: double.parse(json['raw_price'] ?? "0.00"),
-      price: double.parse(json['price'] ?? "0.00"),
-      discount: double.parse(json['discount'] ?? "0.00"),
+      raw_price: double.tryParse(json['raw_price']?.toString() ?? '') ?? 0,
+      price: double.tryParse(json['price']?.toString() ?? '') ?? 0,
+      discount: double.tryParse(json['discount']?.toString() ?? '') ?? 0,
     );
   }
 

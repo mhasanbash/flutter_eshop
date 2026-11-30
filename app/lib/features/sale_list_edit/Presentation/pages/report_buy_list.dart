@@ -7,7 +7,6 @@ import 'package:app/injection_container.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:persian_datetime_picker/persian_datetime_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'dart:ui' as ui;
 // import 'package:persian_datetime_picker/src/date/src/jalali/jalali_date.dart' as d_j;

@@ -13,7 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_image_gallery_saver/flutter_image_gallery_saver.dart';
 import 'package:intl/intl.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:persian_datetime_picker/persian_datetime_picker.dart';
+import 'package:app/core/widgets/jalali_date_picker.dart';
 import 'package:shamsi_date/shamsi_date.dart';
 import 'dart:ui' as ui;
 // import 'package:persian_datetime_picker/src/date/src/jalali/jalali_date.dart' as d_j;
@@ -105,11 +105,11 @@ class OrderListTileSelectState extends State<OrderListTileSelect> {
   
 
   Future<void> _selectDate(BuildContext context) async {
-    Jalali? picked = await showPersianDatePicker(
-      context: context,
+    Jalali? picked = await showJalaliDatePicker(
+      context,
       initialDate: Jalali.now(),
       firstDate: Jalali(1390, 1),
-      lastDate: Jalali(1450, 12),
+      lastDate: Jalali.now(),
     );
 
     if (picked != null) {

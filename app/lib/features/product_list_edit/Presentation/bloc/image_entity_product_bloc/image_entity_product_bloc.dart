@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:app/features/product_list_edit/Domain/entities/inventory_item.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 import 'package:app/features/product_list_edit/Domain/usecase/add_inventory_item.dart';
@@ -118,9 +120,11 @@ class ImageEntityProductBloc extends Bloc<ImageEntityEvent, ImageProductsState> 
       
       if (itmIndex == -1) {
         event.new_items![i].product = event.id;
+        print("packet : ${event.new_items![i].color} - ${event.new_items![i].size} - ${event.new_items![i].shop_quantity}- ${event.new_items![i].product}");
         await _addInventoryItemUseCase(params: event.new_items![i]);
       }
       else{
+        print("packet : ${event.new_items![i].color} - ${event.new_items![i].size} - ${event.new_items![i].shop_quantity}- ${event.new_items![i].product}");
         await _updateInventoryItemUseCase(params: event.new_items![i]);
       }
       

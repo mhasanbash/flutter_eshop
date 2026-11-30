@@ -29,6 +29,11 @@ class OrderRepositoryImpl implements OrderRepository {
   }
 
   @override
+  Future<List<OrderEntity>> getOrdersForDate(String date) async {
+    return _orderApiService.getOrdersForDateRequest(date);
+  }
+
+  @override
   Future<OrderEntity> getOrder(String ordercode) async {
     return _orderApiService.getOrderRequest(ordercode);
   }

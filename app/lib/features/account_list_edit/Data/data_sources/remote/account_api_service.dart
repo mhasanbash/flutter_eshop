@@ -7,8 +7,6 @@ import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart';
 import 'package:app/functions/token_function.dart';
 
-String baseURL = sl<ConfigService>().baseUrl;
-
 class AccountApiService {
   
   String? accessToken;
@@ -16,37 +14,10 @@ class AccountApiService {
 
   AccountApiService(this.api);
 
-  Future<void> addTokenToRequest() async {
-    accessToken = await getAccessToken();
-
-    api.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) {
-          // Add the access token to the request header
-          if (!options.path.contains('http')) {
-            options.path = '$baseURL${options.path}';
-          }
-          options.headers['Authorization'] = 'JWT $accessToken';
-          return handler.next(options);
-        },
-        onError: (DioException e, handler) async {
-          if (e.response?.statusCode == 401) {
-            // If a 401 response is received, refresh the access token
-            
-            await refreshToken();
-            accessToken = await getAccessToken();
-            print('new access token : $accessToken');
-            // Update the request header with the new access token
-            e.requestOptions.headers['Authorization'] = 'JWT $accessToken';
-
-            // Repeat the request with the updated header
-            return handler.resolve(await api.fetch(e.requestOptions));
-          }
-          return handler.next(e);
-        },
-      ),
-    );
-  }
+  /// Kept for compatibility with existing call sites. Base URL, token and
+  /// refresh handling live in the shared Dio interceptor and are configured
+  /// once at startup.
+  Future<void> addTokenToRequest() async {}
 
 
   Future<bool> refreshToken() async {

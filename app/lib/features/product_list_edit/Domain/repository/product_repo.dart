@@ -1,4 +1,3 @@
-import 'package:app/core/resources/data_statet.dart';
 import 'package:app/features/product_list_edit/Domain/entities/inventory_item.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
@@ -8,7 +7,8 @@ abstract class ProductRepository{
   // api servies
   Future<List<ProductEntity>> getProducts(List<String> params);
 
-  Future<void> addProduct(ProductEntity product);
+  /// Returns the created product so its variants can be attached.
+  Future<ProductEntity?> addProduct(ProductEntity product);
 
   // Future<void> deleteProductDatabase(int id);
 
@@ -22,7 +22,7 @@ abstract class ProductRepository{
   
   Future<void> deleteProductImage(int id);
 
-  Future<void> addItemInventory(InventoryItemEntity item);
+  Future<InventoryItemEntity?> addItemInventory(InventoryItemEntity item);
 
   Future<void> updateItemInventory(InventoryItemEntity item);
 

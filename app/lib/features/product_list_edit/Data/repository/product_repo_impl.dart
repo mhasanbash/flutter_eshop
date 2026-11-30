@@ -7,9 +7,6 @@ import 'package:app/features/product_list_edit/Domain/entities/product.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_category.dart';
 import 'package:app/features/product_list_edit/Domain/entities/product_image.dart';
 import 'package:app/features/product_list_edit/Domain/repository/product_repo.dart';
-import 'package:app/injection_container.dart';
-import 'package:dio/dio.dart';
-import 'dart:io';
 
 class ProductRepositoryImpl implements ProductRepository {
 
@@ -54,13 +51,17 @@ class ProductRepositoryImpl implements ProductRepository {
 
 
   @override
-  Future<void> addProduct(ProductEntity product) async {
-    await _productApiService.addProductRequest(ProductModel.fromEntity(product));
+  Future<ProductEntity?> addProduct(ProductEntity product) async {
+    return _productApiService.addProductRequest(
+      ProductModel.fromEntity(product),
+    );
   }
 
   @override
-  Future<void> addItemInventory(InventoryItemEntity item) async {
-    await _productApiService.addInvetoryItemRequest(InventoryItemModel.fromEntity(item));
+  Future<InventoryItemEntity?> addItemInventory(InventoryItemEntity item) async {
+    final created = await _productApiService
+        .addInvetoryItemRequest(InventoryItemModel.fromEntity(item));
+    return created == null ? null : InventoryItemEntity.fromModel(created);
   }
 
   Future<void> updateItemInventory(InventoryItemEntity item) async {

@@ -3,12 +3,12 @@ import 'package:app/features/account_list_edit/Presentation/pages/account_list.d
 import 'package:app/features/account_list_edit/Presentation/pages/chat_list.dart';
 import 'package:app/features/product_list_edit/Presentation/pages/product_list.dart';
 import 'package:app/features/sale_list_edit/Presentation/bloc/bloc_sales/sales_bloc.dart';
-import 'package:app/features/sale_list_edit/Presentation/bloc/order_bloc.dart';
+import 'package:app/features/sale_list_edit/Presentation/pages/daily_report_page.dart';
 import 'package:app/features/sale_list_edit/Presentation/pages/report_buy_list.dart';
 import 'package:app/features/sale_list_edit/Presentation/pages/report_chart.dart';
+import 'package:app/features/sale_list_edit/Presentation/pages/sales_page.dart';
 import 'package:app/injection_container.dart';
 import 'package:flutter/material.dart';
-import 'package:app/features/sale_list_edit/Presentation/pages/Tables.dart';
 import 'package:app/nav-drawer.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,6 +57,16 @@ class MyApp extends StatelessWidget {
           '/report': (context) => ReportList(),
           '/reportOfBuy': (context) => ReportBuyList(),
           '/sales': (context) => SalesList(),
+          '/dailyReport': (context) => Scaffold(
+                backgroundColor: const Color.fromARGB(255, 216, 237, 255),
+                appBar: AppBar(
+                  title: const Text('فروشگاه خلیج فارس'),
+                  backgroundColor: Colors.blue[300],
+                  toolbarHeight: MediaQuery.of(context).size.height * 0.1,
+                ),
+                drawer: const MyNavigationDrawer(),
+                body: const DailyReportPage(),
+              ),
           '/chats': (context) => ChatPage(),
         },
       );
@@ -84,10 +94,7 @@ class _MainMenuState extends State<MainMenu> {
       ),
       drawer: MyNavigationDrawer(),
       
-      body:BlocProvider<OrderBloc>.value(
-        value: sl<OrderBloc>(),
-        child: Home(initialItems: [],),
-      ),
+      body: const SalesPage(),
       
     );
   }

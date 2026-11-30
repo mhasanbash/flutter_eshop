@@ -12,6 +12,9 @@ abstract class OrderRepository{
 
   Future<List<OrderEntity>> getOrders(List<String> params);
 
+  /// Every order of the given Jalali day (all pages), for accounting.
+  Future<List<OrderEntity>> getOrdersForDate(String date);
+
   Future<OrderEntity> getOrder(String ordercode);
 
   Future<List<OrderItemEntity>> getItemsbyorderid(int id);

@@ -1,3 +1,4 @@
+import 'package:app/core/network/api_client.dart';
 import 'package:app/features/account_list_edit/Data/data_sources/remote/account_api_service.dart';
 import 'package:app/features/account_list_edit/Data/models/account.dart';
 import 'package:app/features/account_list_edit/Data/models/lastupdate.dart';
@@ -43,6 +44,7 @@ import 'package:app/features/sale_list_edit/Domain/usecase/delete_order.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/get_item_by_barcode.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/get_item_by_orderid.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/get_orderdetail.dart';
+import 'package:app/features/sale_list_edit/Domain/usecase/get_day_orders.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/get_orders.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/get_sales_data.dart';
 import 'package:app/features/sale_list_edit/Domain/usecase/update_item_inventory.dart';
@@ -59,23 +61,22 @@ import 'package:app/features/sale_list_edit/Domain/repository/order_repo.dart';
 
 final sl = GetIt.instance;
 
-// const String baseURL= "http://192.168.100.10:8000";
-// const String ip= "192.168.100.10";
-const String ip= "api.pgmode.ir";
-// const String ip= "127.0.0.1";
-//const String baseURL= "http://10.207.62.58:8000";
-// const String baseURL= "http://127.0.0.1:8000";
-const String username= "09370239209";
+const String ip = "https://api.pgmode.ir";
+const String username = "09370239209";
 const String password= "";
 
 
 class ConfigService {
-  String _baseUrl = "https://${ip}";
+  String _baseUrl = ip;
 
   String get baseUrl => _baseUrl;
 
-  void setBaseUrl(String ip) {
-    _baseUrl = "https://$ip";
+  /// Accepts a host or a full URL. An empty value keeps the current server
+  /// instead of producing a broken "http://" base URL.
+  void setBaseUrl(String value) {
+    
+    _baseUrl = value;
+    //.replaceFirst(RegExp(r'/+$'), '');
   }
 }
 
@@ -86,12 +87,13 @@ Future<void> initializeDependencies() async {
 
   sl.registerSingleton<ConfigService>(ConfigService());
   
-  //Dio
+  //Dio: one shared client with one auth interceptor for the whole app.
   final dio = Dio(BaseOptions(
     connectTimeout: const Duration(seconds: 10),
     receiveTimeout: const Duration(seconds: 10),
     sendTimeout: const Duration(seconds: 10),
   ));
+  configureApiClient(dio, baseUrl: () => sl<ConfigService>().baseUrl);
 
   sl.registerSingleton<Dio>(dio);
 
@@ -149,6 +151,7 @@ Future<void> initializeDependencies() async {
   //order usecase
   sl.registerSingleton<GetItemUseCase>(GetItemUseCase(sl()));
   sl.registerSingleton<GetOrdersUseCase>(GetOrdersUseCase(sl()));
+  sl.registerSingleton<GetDayOrdersUseCase>(GetDayOrdersUseCase(sl()));
   sl.registerSingleton<GetOrderDetailUseCase>(GetOrderDetailUseCase(sl()));
   sl.registerSingleton<GetItemsByOrderIdUseCase>(GetItemsByOrderIdUseCase(sl()));
   sl.registerSingleton<AddOrderUseCase>(AddOrderUseCase(sl()));

@@ -39,7 +39,7 @@ class ProductModel extends ProductEntity{
       slug: json['slug'] ?? '',
       category: json['category'],
       is_available: json['is_available'] ?? false,
-      price: double.parse(json['price'] ?? "0.00"),
+      price: double.tryParse(json['price']?.toString() ?? '') ?? 0,
       all_parents: json['all_parents'] ?? [],
     );
   }

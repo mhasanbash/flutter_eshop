@@ -1,5 +1,4 @@
 import 'dart:ui';
-
 import 'package:app/features/sale_list_edit/Domain/entities/order.dart';
 import 'package:app/features/sale_list_edit/Domain/entities/order_item.dart';
 import 'package:app/features/sale_list_edit/Presentation/bloc/bloc_order_detail/order_detail_bloc.dart';
@@ -8,10 +7,7 @@ import 'package:app/injection_container.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:app/features/sale_list_edit/Presentation/pages/final_amount.dart';
-import 'package:app/features/sale_list_edit/Presentation/pages/total_per_row.dart';
 
 import 'package:shamsi_date/shamsi_date.dart';
 
@@ -42,8 +38,6 @@ class Home extends StatefulWidget {
 }
 
 class _Home extends State<Home> {
-  //List<ProductRow> rows = [ProductRow(name: "lebas", price: 20.0, takhfif: 5.0, count:1, category: []), ProductRow(name: "lebas2", price: 24.0, takhfif: 3.0, count:1, category: []), ProductRow(name: "lebas3", price: 31.0, takhfif: 6.2, count:1, category: [])];
-  
   String scannedText = '';
   TextEditingController? barcodecontroller;
   late MobileScannerController scannerController;
@@ -134,97 +128,18 @@ class _Home extends State<Home> {
     );
   }
 
-  // void _addRow() {
-  //   barcodecontroller = TextEditingController(text: scannedText);
-      
-  //   showDialog(
-  //     context: context,
-  //     builder: (BuildContext context) {
-  //       return AlertDialog(
-  //         title: Container(
-  //           color: Colors.blue.shade50, 
-  //           child: const Text(
-  //             'افزودن محصول جدید',
-  //             style: TextStyle(color: Colors.black), 
-  //           ),
-  //         ),
-
-  //         content: Column(
-  //           mainAxisSize: MainAxisSize.min,
-  //           children: [
-  //             TextField(
-  //               controller: barcodecontroller,
-  //               decoration: const InputDecoration(hintText: "شماره بارکد محصول"),
-  //               onChanged: (value) {
-  //                 scannedText = value;
-  //               },
-  //             ),
-              
-               
-  //               RotatedBox(
-  //                 quarterTurns: 3,
-  //                 child: Container(
-  //                       margin: EdgeInsets.only(top: 20),
-  //                       height: 300,
-  //                       width: 300,
-  //                       decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
-  //                       child: MobileScanner(
-  //                         controller: scannerController,
-  //                         onDetect: (capture) {
-  //                           final List<Barcode> barcodes = capture.barcodes;
-  //                           for (final barcode in barcodes) {
-  //                             setState(() {
-  //                               scannedText = barcode.rawValue ?? 'بارکد نامشخص';
-  //                               barcodecontroller!.text = scannedText;
-  //                               playDingSound();
-  //                               sl<OrderBloc>().add(GetItem(scannedText));
-  //                               Navigator.of(context).pop();
-  //                             });
-  //                             break;
-  //                           }
-  //                         },
-  //                       )
-  //                     ),
-  //               )
-    
-  //           ],
-  //         ),
-  //         actions: [
-  //           TextButton(
-  //             child: const Text('لغو'),
-  //             onPressed: () {
-  //               scannedText = "";
-  //               barcodecontroller!.text = "";
-  //               //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-  //               Navigator.of(context).pop();
-  //             },
-  //           ),
-  //           TextButton(
-  //             child: const Text('افزودن'),
-  //             onPressed: () {
-  //               print(scannedText);
-  //               sl<OrderBloc>().add(GetItem(scannedText));
-  //               scannedText = "";
-  //               barcodecontroller!.text = "";
-  //               playDingSound();
-  //               //SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-  //               Navigator.of(context).pop();
-  //             },
-  //           ),
-  //         ],
-  //       );
-  //     },
-  //   );
-  // }
-
 
   void _addRow(BuildContext context,) {
     barcodecontroller = TextEditingController(text: scannedText);
+    bool _isProcessing = false;
 
     showDialog(
       context: context,
       barrierDismissible: false,
       builder: (BuildContext context) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          scannerController.start();
+        });
         return Dialog(
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
@@ -249,150 +164,166 @@ class _Home extends State<Home> {
                 ),
                 padding: const EdgeInsets.all(20),
                 child: SingleChildScrollView(
-  child: Padding(
-    padding: const EdgeInsets.all(16.0),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        // 🧾 Title
-        const Row(
-          children: [
-            Icon(Icons.qr_code_scanner_rounded,
-                color: Colors.blueAccent, size: 28),
-            SizedBox(width: 10),
-            Text(
-              'افزودن محصول جدید',
-              style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-                color: Colors.black87,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // 🧾 Title
+                        const Row(
+                          children: [
+                            Icon(Icons.qr_code_scanner_rounded,
+                                color: Colors.blueAccent, size: 28),
+                            SizedBox(width: 10),
+                            Text(
+                              'افزودن محصول جدید',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.black87,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
 
-        // 🧩 Barcode Input
-        TextField(
-          controller: barcodecontroller,
-          decoration: InputDecoration(
-            hintText: "شماره بارکد محصول",
-            prefixIcon: const Icon(Icons.qr_code_2_rounded,
-                color: Colors.blueAccent),
-            filled: true,
-            fillColor: Colors.white,
-            contentPadding:
-                const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  BorderSide(color: Colors.blueAccent.withOpacity(0.3)),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide:
-                  const BorderSide(color: Colors.blueAccent, width: 1.5),
-            ),
-          ),
-          onChanged: (value) {
-            scannedText = value;
-          },
-        ),
+                        // 🧩 Barcode Input
+                        TextField(
+                          controller: barcodecontroller,
+                          decoration: InputDecoration(
+                            hintText: "شماره بارکد محصول",
+                            prefixIcon: const Icon(Icons.qr_code_2_rounded,
+                                color: Colors.blueAccent),
+                            filled: true,
+                            fillColor: Colors.white,
+                            contentPadding:
+                                const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide:
+                                  BorderSide(color: Colors.blueAccent.withOpacity(0.3)),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide:
+                                  const BorderSide(color: Colors.blueAccent, width: 1.5),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            scannedText = value;
+                            
+                          },
+                        ),
 
-        const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-        // 📷 Scanner Box
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          height: 260,
-          width: double.infinity,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-                color: Colors.blueAccent.withOpacity(0.4), width: 2),
-            gradient: LinearGradient(
-              colors: [
-                Colors.white.withOpacity(0.6),
-                Colors.blue.shade50.withOpacity(0.4),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              RotatedBox(
-                quarterTurns: 3,
-                child: MobileScanner(
-                  controller: scannerController,
-                  onDetect: (capture) {
-                    final List<Barcode> barcodes = capture.barcodes;
-                    for (final barcode in barcodes) {
-                      scannedText = barcode.rawValue ?? '';
-                      barcodecontroller!.text = scannedText;
-                      playDingSound();
-                      Navigator.of(context).pop();
-                      break;
-                    }
-                  },
-                ),
-              ),
-              Positioned(
-                top: 10,
-                right: 10,
-                child: Icon(Icons.camera_alt_rounded,
-                    color: Colors.blueAccent.withOpacity(0.7)),
-              ),
-            ],
-          ),
-        ),
+                        // 📷 Scanner Box
+                        AnimatedContainer(
+                          duration: const Duration(milliseconds: 300),
+                          height: 260,
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                                color: Colors.blueAccent.withOpacity(0.4), width: 2),
+                            gradient: LinearGradient(
+                              colors: [
+                                Colors.white.withOpacity(0.6),
+                                Colors.blue.shade50.withOpacity(0.4),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                          ),
+                          clipBehavior: Clip.antiAlias,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              RotatedBox(
+                                quarterTurns: 3,
+                                child: MobileScanner(
+                                  controller: scannerController,
+                                  onDetect: (capture) {
+                                    final List<Barcode> barcodes = capture.barcodes;
+                                    for (final barcode in barcodes) {
+                                      if (_isProcessing) return;
+                                      _isProcessing = true;
 
-        const SizedBox(height: 24),
+                                      final code = barcode.rawValue ?? '';
+                                      if (code.isNotEmpty) {
+                                        playDingSound();
+                                        sl<OrderBloc>().add(GetItem(code));
+                                        scannerController.stop();
+                                        Future.delayed(const Duration(milliseconds: 500), () {
+                                          Navigator.of(context).pop();
+                                        });
+                                      }
+                                    }
+                                  },
+                                ),
+                              ),
+                              Positioned(
+                                top: 10,
+                                right: 10,
+                                child: Icon(Icons.camera_alt_rounded,
+                                    color: Colors.blueAccent.withOpacity(0.7)),
+                              ),
+                            ],
+                          ),
+                        ),
 
-        // 🔘 Buttons Row
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            TextButton.icon(
-              icon: const Icon(Icons.close_rounded, color: Colors.redAccent),
-              label: const Text('لغو',
-                  style: TextStyle(color: Colors.redAccent)),
-              onPressed: () {
-                barcodecontroller!.clear();
-                scannedText = "";
-                Navigator.of(context).pop();
-              },
-            ),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.check_circle_outline, size: 20),
-              label: const Text('افزودن'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blueAccent,
-                foregroundColor: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              onPressed: () {
-                print(scannedText);
-                sl<OrderBloc>().add(GetItem(scannedText));
-                scannedText = "";
-                barcodecontroller!.text = "";
-                playDingSound();
-                Navigator.of(context).pop();
-              },
-            ),
-          ],
-        ),
-      ],
-    ),
-  ),
-)
+                        const SizedBox(height: 24),
 
+                        // 🔘 Buttons Row
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton.icon(
+                              icon: const Icon(Icons.close_rounded, color: Colors.redAccent),
+                              label: const Text('لغو',
+                                  style: TextStyle(color: Colors.redAccent)),
+                              onPressed: () {
+                                scannerController.stop();
+                                
+                                
+                                barcodecontroller!.clear();
+                                scannedText = "";
+                                
+                                Future.delayed(const Duration(milliseconds: 500), () {
+                                  Navigator.of(context).pop();
+                                });
+                              },
+                            ),
+                            ElevatedButton.icon(
+                              icon: const Icon(Icons.check_circle_outline, size: 20),
+                              label: const Text('افزودن'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.blueAccent,
+                                foregroundColor: Colors.white,
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: () {
+                                final code = barcodecontroller!.text.trim();
+                                if (code.isNotEmpty) {
+                                    sl<OrderBloc>().add(GetItem(code));
+                                    playDingSound();
+
+                                    scannerController.stop();
+                                    Navigator.of(context).pop();
+                                }
+
+                              },
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                )
               ),
             ),
           ),
@@ -408,12 +339,12 @@ class _Home extends State<Home> {
 
   @override
   Widget build(BuildContext context) {
-      double screenWidth = MediaQuery.of(context).size.width;
-      double screenHeight = MediaQuery.of(context).size.height;
+      // double screenWidth = MediaQuery.of(context).size.width;
+      // double screenHeight = MediaQuery.of(context).size.height;
       double sum = 0;
       double takhfif = 0;
       double cost = 0;
-      final bool isTablet = screenWidth > 700;
+      // final bool isTablet = screenWidth > 700;
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         
@@ -461,6 +392,7 @@ class _Home extends State<Home> {
         child:BlocBuilder<OrderBloc, OrderState>(
           builder : (_, state){
             bool flag = false;
+            bool overcount = true;
             print("the state is rebuilding widget!");
             if (state is ItemLoading){
               print("bloc builder account loading... ");
@@ -477,20 +409,25 @@ class _Home extends State<Home> {
                   print("clear items ... ");
                   items.clear();
                 }
+                else if (state.message ==  "change count"){
+                  print("change items count ... ");
+                }
                 else{
                   for(int i = 0; i < items.length; i++){
                     if(items[i].inventoryItem == state.item!.inventoryItem){
                       print("items[i].id : ${items[i].inventoryItem} / state.item!.id : ${state.item!.inventoryItem} ");
                       if(items[i].count! < items[i].max_count!){
                         items[i].count = items[i].count! + 1;
-                        
+                        overcount = false;
                       }
                       flag = true;
                       break;
+                      
                     }
                   }
                   if(flag == false){
                     items.add(state.item!);
+                    
                     WidgetsBinding.instance.addPostFrameCallback((_) {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
@@ -512,25 +449,49 @@ class _Home extends State<Home> {
                     });
                   }
                   else{
-                    WidgetsBinding.instance.addPostFrameCallback((_) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          backgroundColor: Colors.yellowAccent,
-                          duration: const Duration(seconds: 1),
-                          content: const Text(
-                            "⚠️ محصول خواسته‌شده موجود نیست",
-                            style: TextStyle(
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
+                    if(overcount){
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: Colors.yellowAccent,
+                            duration: const Duration(seconds: 1),
+                            content: const Text(
+                              "⚠️ محصول خواسته‌شده موجود نیست",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
                             ),
                           ),
-                          behavior: SnackBarBehavior.floating,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
+                        );
+                      });
+                    }
+                    else{
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: Colors.greenAccent,
+                            duration: const Duration(seconds: 1),
+                            content: const Text(
+                              "به تعداد محصول اضافه شد.",
+                              style: TextStyle(
+                                color: Colors.black,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            behavior: SnackBarBehavior.floating,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
-                        ),
-                      );
-                    });
+                        );
+                      });
+                    }
+                    
                   }
                   
                   flag = false;
@@ -732,9 +693,7 @@ class _Home extends State<Home> {
                                                     IconButton(
                                                       icon: const Icon(Icons.add, size: 18),
                                                       onPressed: () {
-                                                        if (item.count! <
-                                                            (item.max_count ??
-                                                                double.infinity)) {
+                                                        if (item.count! < (item.max_count!)) {
                                                           item.count = item.count! + 1;
                                                           sl<OrderBloc>().add(ChangeItem(
                                                               "change count"));
@@ -997,12 +956,12 @@ class _OrderDetailState extends State<OrderDetail> {
     
 
     double maxWidth = MediaQuery.of(context).size.width;
-    double maxHeight = MediaQuery.of(context).size.height;
+    // double maxHeight = MediaQuery.of(context).size.height;
 
 
     return AlertDialog(
       shape: RoundedRectangleBorder( // اینجا حاشیه را تعریف می‌کنیم
-        side: BorderSide(
+        side: const BorderSide(
           color: Colors.black, // رنگ حاشیه
           width: 2,          // ضخامت حاشیه
         ),

@@ -1,16 +1,11 @@
-import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
-import 'package:app/core/constants/constants.dart';
 import 'package:app/features/product_list_edit/Data/models/inventory_item.dart';
 import 'package:app/features/product_list_edit/Data/models/product.dart';
 import 'package:app/features/product_list_edit/Data/models/product_category.dart';
 import 'package:app/features/product_list_edit/Data/models/product_image.dart';
 import 'package:app/injection_container.dart';
 import 'package:dio/dio.dart'; 
-import 'package:app/functions/token_function.dart';
-
-String baseURL = sl<ConfigService>().baseUrl;
 
 String generateRandomNumberString(int length) {
   final random = Random();
@@ -27,37 +22,9 @@ class ProductApiService {
   String? accessToken;
   final Dio api;
 
-  ProductApiService(this.api) {
-    _setupInterceptors();
-  }
-
-  void _setupInterceptors() {
-    api.interceptors.clear(); // خیلی مهم، از تکرار جلوگیری می‌کنه
-    api.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          accessToken ??= await getAccessToken();
-
-          if (!options.path.contains('http')) {
-            options.path = '$baseURL${options.path}';
-          }
-          options.headers['Authorization'] = 'JWT $accessToken';
-          options.headers['Connection'] = 'close'; // 👈 اضافه کن!
-          return handler.next(options);
-        },
-        onError: (DioException e, handler) async {
-          if (e.response?.statusCode == 401) {
-            await refreshToken();
-            accessToken = await getAccessToken();
-            e.requestOptions.headers['Authorization'] = 'JWT $accessToken';
-            e.requestOptions.headers['Connection'] = 'close';
-            return handler.resolve(await api.fetch(e.requestOptions));
-          }
-          return handler.next(e);
-        },
-      ),
-    );
-  }
+  // Authorization, base URL and token refresh are configured once for the
+  // shared Dio instance in `initializeDependencies`.
+  ProductApiService(this.api);
   // ProductApiService(this.api);
 
   // Future<void> addTokenToRequest() async {
@@ -91,25 +58,6 @@ class ProductApiService {
   //     ),
   //   );
   // }
-
-
-  Future<bool> refreshToken() async {
-    final refreshToken = await getRefreshToken();
-    final response = await api
-        .post('/auth/jwt/refresh/', data: {'refresh': refreshToken});
-
-    if (response.statusCode == 200) {
-      // print('new access token ${response.data.toString()}');
-      var data = jsonDecode(response.data);
-      await saveAccessToken(data['access'].toString());
-      return true;
-    } else {
-      // refresh token is wrong
-      accessToken = null;
-      //go to login
-      return false;
-    }
-  }
 
 
   Future<List<ProductModel>> getProductsRequest(List<String> params) async {
@@ -147,66 +95,87 @@ class ProductApiService {
   }
 
   Future<void> updateProductRequest(ProductModel product) async {
-    // await addTokenToRequest();
-
     try {
-      // print(product.status);
+      final imagePath = product.image;
+      final hasLocalImage = imagePath != null &&
+          imagePath.isNotEmpty &&
+          !imagePath.startsWith('http') &&
+          File(imagePath).existsSync();
+
       FormData formData = FormData.fromMap({
         'subject': product.name,
         'description': product.description,
-        'status' : product.status,
+        'status': product.status,
         'category': product.category,
-
-        if (product.image != null)
-          'image': await MultipartFile.fromFile(product.image!),
+        if (hasLocalImage)
+          'image': await MultipartFile.fromFile(imagePath),
       });
 
       final response = await api.patch(
         '/store/products/update/${product.slug}',
         data: formData,
-        
       );
 
-      if (response.statusCode == 200) {
-        // print(response.data.toString());
-      } else {
-        // print("Failed to update server at /store/products/update/${product.slug}");
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception(_serverMessage(response.data));
       }
-    } catch (e) {
-      // print('Error updating product: $e');
+    } on DioException catch (e) {
+      throw Exception(_serverMessage(e.response?.data, fallback: 'به‌روزرسانی محصول ناموفق بود'));
     }
   }
 
-  Future<void> addProductRequest(ProductModel product) async{
-    // await addTokenToRequest();
-
+  /// Creates a product and returns it (the server responds with the created
+  /// object, which the editor needs in order to attach its variants).
+  Future<ProductModel?> addProductRequest(ProductModel product) async {
     try {
-      // print(product.status);
+      final imagePath = product.image;
+      final hasLocalImage = imagePath != null &&
+          imagePath.isNotEmpty &&
+          !imagePath.startsWith('http') &&
+          File(imagePath).existsSync();
+
       FormData formData = FormData.fromMap({
         'subject': product.name,
         'description': product.description,
-        'status' : product.status,
+        'status': product.status,
         'category': product.category,
-        
-
-        if (product.image != null)
-          'image': await MultipartFile.fromFile(product.image!),
+        if (hasLocalImage)
+          'image': await MultipartFile.fromFile(imagePath),
       });
 
       final response = await api.post(
         '/store/products/create',
         data: formData,
-        
       );
 
-      if (response.statusCode == 200) {
-        // print(response.data.toString());
-      } else {
-        print("Failed to add product to server at /store/products/create");
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception(_serverMessage(response.data));
       }
-    } catch (e) {
-      print('Error adding product: $e');
+
+      final data = response.data;
+      if (data is Map) {
+        final map = Map<String, dynamic>.from(data);
+        if (map['id'] != null) return ProductModel.fromJson(map);
+      }
+      return null;
+    } on DioException catch (e) {
+      throw Exception(_serverMessage(e.response?.data, fallback: 'ثبت محصول ناموفق بود'));
     }
+  }
+
+  String _serverMessage(dynamic data, {String fallback = 'خطای سرور'}) {
+    if (data is Map) {
+      final detail = data['detail'] ?? data['subject'] ?? data['error'];
+      if (detail != null) return detail.toString();
+      final first = data.values.firstWhere(
+        (value) => value != null,
+        orElse: () => null,
+      );
+      if (first != null) return first.toString();
+    } else if (data is String && data.isNotEmpty && data.length < 200) {
+      return data;
+    }
+    return fallback;
   }
 
 
@@ -290,9 +259,9 @@ class ProductApiService {
     }
   }
 
-  Future<void> addInvetoryItemRequest(InventoryItemModel item) async{
-    // await addTokenToRequest();
-
+  /// Returns the created inventory item (including its server id) so a failed
+  /// batch save can be retried without creating duplicate variants.
+  Future<InventoryItemModel?> addInvetoryItemRequest(InventoryItemModel item) async{
     try {
       // print(item.barcode);
       FormData formData = FormData.fromMap({
@@ -310,16 +279,22 @@ class ProductApiService {
       final response = await api.post(
         '/store/inventoryitem/create',
         data: formData,
-        
       );
 
-      if (response.statusCode == 200) {
-        // print(response.data.toString());
-      } else {
-        print("Failed to add inventory item to server at /store/inventoryitem/create");
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception(_serverMessage(response.data));
       }
-    } catch (e) {
-      print('Error adding inventory item: $e');
+
+      final data = response.data;
+      if (data is Map && data['id'] != null) {
+        return InventoryItemModel.fromJson(Map<String, dynamic>.from(data));
+      }
+      return null;
+    } on DioException catch (e) {
+      throw Exception(_serverMessage(
+        e.response?.data,
+        fallback: 'ثبت موجودی (${item.color ?? ''} / ${item.size ?? ''}) ناموفق بود',
+      ));
     }
   }
 
@@ -334,9 +309,13 @@ class ProductApiService {
         "size": item.size,
         // "eshop_quantity": item.eshop_quantity,
         "shop_quantity": item.shop_quantity,
-        "price" : item.price, 
-        "raw_price" : item.raw_price,
-        "discount":item.discount
+        "price": item.price,
+        "raw_price": item.raw_price,
+        "discount": item.discount,
+        // Existing items created without a barcode get one when the editor
+        // prints labels; servers that don't accept it simply ignore it.
+        if (item.barcode != null && item.barcode!.isNotEmpty)
+          "barcode": item.barcode,
       });
 
       final response = await api.patch(
@@ -347,13 +326,14 @@ class ProductApiService {
 
       
 
-      if (response.statusCode == 200) { 
-        // print(response.data.toString());
-      } else {
-        print("Failed to add inventory item to server at /store/inventoryitem/update");
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception(_serverMessage(response.data));
       }
-    } catch (e) {
-      print('Error update inventory item: $e');
+    } on DioException catch (e) {
+      throw Exception(_serverMessage(
+        e.response?.data,
+        fallback: 'به‌روزرسانی موجودی (${item.color ?? ''} / ${item.size ?? ''}) ناموفق بود',
+      ));
     }
   }
 
